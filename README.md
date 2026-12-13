@@ -26,10 +26,11 @@ Say your evening lights start at sunset, two more lamps join at 17:30, one goes 
 - **Start** at a time, at sunset or sunrise with an offset, or when the sun drops below an elevation, optionally "not before" a time.
 - **End** at a time or at sunset or sunrise with an offset, then turn off, restore the previous state, or do nothing.
 - **Looks per time window**: white, any color from a color wheel, keep color, off, or leave alone.
-- **Weekdays** and **conditions**: anyone, everyone or nobody home, a specific person, or presence doesn't matter.
+- **Weekdays** and **conditions**, shown like the conditions of an automation: anyone, everyone, or nobody home, or a specific person.
 - **Arriving home** applies whatever is scheduled at that moment, even if you missed the start.
-- **Don't touch manually changed lights**: an optional setting per flow leaves lights alone that someone or something else changed.
-- **Plain-language summary** of what each flow does, and a **simulation** of what happens when you arrive home at any time.
+- **Manual changes**: an optional condition per flow leaves lights alone that someone or something else changed.
+- **One overview for the day**: every flow on a shared timeline, a schedule listing what happens at what time, and the state of every light at the moment you drag the time cursor to.
+- **Plain-language summary** of what each flow does.
 - **English and German**, following your Home Assistant language.
 
 ![Picking a target and leaving something out](https://raw.githubusercontent.com/rhd944dot1/light-planner/main/docs/images/target-picker.png)
@@ -62,20 +63,20 @@ Remove **Light Planner** under **Settings > Devices & services**. This also dele
 ## Getting started
 
 1. Select **New flow** and give it a name.
-2. Under **Add row**, pick a light, device, area, label or scene.
-3. Click or tap the row's empty timeline to add a time window, then drag it into place.
-4. Select the bar to set its start, end and look.
-5. Choose when the flow applies, read **In plain words** to check it does what you mean, and select **Save**.
+2. Under **Add row**, select a light, device, area, label, or scene.
+3. Select an empty spot on the row's timeline to add a time window, then drag it into place.
+4. Select the bar to set its start, end, and light.
+5. Under **And if**, add conditions if the flow should only run sometimes. Read **In plain words** to check it does what you mean, and select **Save**.
 
 ## How overlapping time windows work
 
 A row naming a light wins wherever it has a bar. Outside that bar, the light follows the rows reaching it through a device, area, floor or label. Among several such rows, and between flows, the time window that started last wins. When it ends, the light goes back to the one still running. A bar's end action only runs for lights nothing else covers.
 
-When you arrive home, every running flow set to *Apply* sets its lights, whatever the time, so lights differ correctly even if you missed the moment a time window started. Time windows set to *Only adjust if on* leave lights alone at their start, but still switch them on when you arrive.
+When you arrive home, every running flow set to *Apply* sets its lights, whatever the time, so lights differ correctly even if you missed the moment a time window started. Time windows set to *Only adjust lights that are on* leave lights alone at their start, but still switch them on when you arrive.
 
 ## Manually changed lights
 
-With *Don't touch manually changed lights* on, a flow leaves a light alone if it was changed in the last few hours (1 to 24, set per flow) or while the flow runs. That covers the start of a time window, the change between time windows and arriving home. The end action still runs, so a light you changed still turns off or goes back at the end. The panel lists the lights left alone right now, and you can hand each one back to the flow. *Apply now* always applies and hands the lights back. When the flow's run ends, the lights count as untouched again.
+With the *Manual changes* condition, a flow leaves a light alone if it was changed in the last few hours (1 to 24, set per flow) or while the flow runs. That covers the start of a time window, the change between time windows and arriving home. The end action still runs, so a light you changed still turns off or goes back at the end. The condition lists the lights left alone right now, and you can hand each one back to the flow. *Apply now* always applies and hands the lights back. When the flow's run ends, the lights count as untouched again.
 
 Home Assistant can't reliably tell a person from an automation or a wall switch, so everything that doesn't come from Light Planner counts as a manual change. Lights in a Home Assistant light group can occasionally report a late update that counts too. A scene waits if any of its lights was changed. Scenes run only when picked themselves, not through an area or label.
 
@@ -84,7 +85,7 @@ Home Assistant can't reliably tell a person from an automation or a wall switch,
 - After a restart, Light Planner catches up on starts and ends it missed while Home Assistant was off. A time window that began and ended during that time is skipped. A light that isn't available yet right after the restart misses the catch-up.
 - *Apply now* applies what the flow schedules for this moment. If no time window is running, nothing happens.
 - Leaving home doesn't end a flow. Use a bar's end action or a *Nobody is home* flow.
-- Sun moments come from the home location set in Home Assistant. The timeline shows them for the day chosen in the simulation.
+- Sun moments come from the home location set in Home Assistant. The timeline shows them for the day chosen in the overview.
 - Light Planner schedules lights and scenes only. For locks, garage doors and heating, use automations or a general scheduler.
 
 ## Development
