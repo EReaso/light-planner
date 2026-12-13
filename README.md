@@ -1,22 +1,24 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/rhd944dot1/light-planner/main/custom_components/light_planner/brand/icon@2x.png" alt="" width="128">
+  <img src="https://raw.githubusercontent.com/EReaso/light-planner/main/custom_components/light_planner/brand/icon@2x.png" alt="" width="128">
 </p>
 
 # Light Planner
 
-[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=rhd944dot1&repository=light-planner&category=integration)
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=EReaso&repository=light-planner&category=integration)
 
-[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/integration)
-[![GitHub release](https://img.shields.io/github/v/release/rhd944dot1/light-planner)](https://github.com/rhd944dot1/light-planner/releases)
-[![Validate](https://github.com/rhd944dot1/light-planner/actions/workflows/validate.yml/badge.svg)](https://github.com/rhd944dot1/light-planner/actions/workflows/validate.yml)
-[![Tests](https://github.com/rhd944dot1/light-planner/actions/workflows/tests.yml/badge.svg)](https://github.com/rhd944dot1/light-planner/actions/workflows/tests.yml)
-[![License: MIT](https://img.shields.io/github/license/rhd944dot1/light-planner)](LICENSE)
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://www.hacs.xyz/docs/faq/custom_repositories/)
+[![Validate](https://github.com/EReaso/light-planner/actions/workflows/validate.yml/badge.svg)](https://github.com/EReaso/light-planner/actions/workflows/validate.yml)
+[![Tests](https://github.com/EReaso/light-planner/actions/workflows/tests.yml/badge.svg)](https://github.com/EReaso/light-planner/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/github/license/EReaso/light-planner)](LICENSE)
+
+> [!NOTE]
+> This is a fork of [Light Planner by rhd944dot1](https://github.com/rhd944dot1/light-planner). It builds the panel from Home Assistant's own elements, shows every flow on one day with a schedule of what happens at what time, and lays out each flow like the automation editor. Flows are stored the same way as in the original, so you can switch between the two. Both use the same integration, so install one or the other.
 
 Schedule your Home Assistant lights on a visual timeline in the sidebar, without writing automations.
 
 Say your evening lights start at sunset, two more lamps join at 17:30, one goes off at 19:00, and the bedroom turns dim red at 22:00. Light Planner keeps that schedule in one named flow you can see and drag, and when you come home at 20:00 it sets every lamp to what it should be at that moment.
 
-![Dragging bars on the timeline of a flow](https://raw.githubusercontent.com/rhd944dot1/light-planner/main/docs/images/timeline.gif)
+![Dragging a time window on the timeline of a flow](https://raw.githubusercontent.com/EReaso/light-planner/main/docs/images/timeline.gif)
 
 ## Features
 
@@ -33,11 +35,11 @@ Say your evening lights start at sunset, two more lamps join at 17:30, one goes 
 - **Plain-language summary** of what each flow does.
 - **English and German**, following your Home Assistant language.
 
-![Picking a target and leaving something out](https://raw.githubusercontent.com/rhd944dot1/light-planner/main/docs/images/target-picker.png)
+![Picking a target and leaving something out](https://raw.githubusercontent.com/EReaso/light-planner/main/docs/images/target-picker.png)
 
-![The simulation showing every light while the time moves](https://raw.githubusercontent.com/rhd944dot1/light-planner/main/docs/images/simulation.gif)
+![Dragging the time cursor across the day while the lights and the schedule follow](https://raw.githubusercontent.com/EReaso/light-planner/main/docs/images/simulation.gif)
 
-<img src="https://raw.githubusercontent.com/rhd944dot1/light-planner/main/docs/images/editor.png" alt="Editing a time window with the color wheel" width="60%">
+<img src="https://raw.githubusercontent.com/EReaso/light-planner/main/docs/images/editor.png" alt="Editing a time window with the color wheel" width="60%">
 
 ## Requirements
 
@@ -47,10 +49,14 @@ Home Assistant 2026.10 or newer. Excluding things from a target needs 2026.11, w
 
 ### HACS
 
-1. Select the button above, or search for **Light Planner** in HACS. From Home Assistant 2026.11, HACS is built in as the Marketplace.
+This fork isn't in the HACS default list, so add it as a custom repository.
+
+1. Select the button above. Or in HACS, open the menu, select **Custom repositories**, and add `https://github.com/EReaso/light-planner` with the type **Integration**. From Home Assistant 2026.11, HACS is built in as the Marketplace.
 2. Download **Light Planner** and restart Home Assistant.
 3. Go to **Settings > Devices & services > Add integration** and add **Light Planner**.
 4. Open **Light Planner** in the sidebar. It's visible to administrators.
+
+Coming from the original Light Planner? Remove its download in HACS first, then add this fork. Your flows stay. Don't remove the integration under **Settings**, since that deletes them.
 
 ### Manually
 
@@ -102,5 +108,7 @@ The panel is a plain web component in `custom_components/light_planner/frontend`
 [MIT](LICENSE)
 
 ---
+
+Light Planner was created by [rhd944dot1](https://github.com/rhd944dot1/light-planner). This fork is maintained by [EReaso](https://github.com/EReaso).
 
 *Developed with the help of [Claude Code](https://claude.com/claude-code).*
