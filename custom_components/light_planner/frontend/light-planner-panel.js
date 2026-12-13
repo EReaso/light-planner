@@ -72,15 +72,6 @@ const I18N = {
     brightness: "Brightness",
     temperature: "Color temperature",
     color: "Color",
-    "preset.warm": "Warm white",
-    "preset.neutral": "Neutral white",
-    "preset.cool": "Cool white",
-    "preset.red": "Red",
-    "preset.orange": "Orange",
-    "preset.pink": "Pink",
-    "preset.purple": "Purple",
-    "preset.blue": "Blue",
-    "preset.green": "Green",
     "hue.red": "red",
     "hue.orange": "orange",
     "hue.yellow": "yellow",
@@ -275,15 +266,6 @@ const I18N = {
     brightness: "Helligkeit",
     temperature: "Farbtemperatur",
     color: "Farbe",
-    "preset.warm": "Warmweiß",
-    "preset.neutral": "Neutralweiß",
-    "preset.cool": "Kaltweiß",
-    "preset.red": "Rot",
-    "preset.orange": "Orange",
-    "preset.pink": "Pink",
-    "preset.purple": "Lila",
-    "preset.blue": "Blau",
-    "preset.green": "Grün",
     "hue.red": "rot",
     "hue.orange": "orange",
     "hue.yellow": "gelb",
@@ -435,18 +417,6 @@ const END_TYPES = ["time", "sunset", "sunrise"];
 const CLOCK = { time: { no_second: true } };
 const OFFSET = { number: { min: -720, max: 720, step: SNAP, mode: "box", unit_of_measurement: "min" } };
 
-const PRESETS = [
-  ["preset.warm", { mode: "white", kelvin: 2200 }],
-  ["preset.neutral", { mode: "white", kelvin: 4000 }],
-  ["preset.cool", { mode: "white", kelvin: 6000 }],
-  ["preset.red", { mode: "color", rgb: [255, 30, 20] }],
-  ["preset.orange", { mode: "color", rgb: [255, 120, 20] }],
-  ["preset.pink", { mode: "color", rgb: [255, 60, 150] }],
-  ["preset.purple", { mode: "color", rgb: [140, 70, 255] }],
-  ["preset.blue", { mode: "color", rgb: [30, 90, 255] }],
-  ["preset.green", { mode: "color", rgb: [40, 200, 80] }],
-];
-
 const ICONS = {
   start: {
     time: "mdi:clock-outline",
@@ -521,12 +491,25 @@ main { max-width: 1040px; margin: 0 auto; padding: 16px 16px 96px; display: flex
 .ov-head h2 { font-size: var(--ha-card-header-font-size, 24px); font-weight: 400; }
 .ov-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding: 0 16px 16px; }
 .day-select { flex: 1 1 360px; max-width: 560px; height: 40px; --control-select-padding: 3px; --control-select-border-radius: 12px; }
-.clock { font-size: 24px; font-variant-numeric: tabular-nums; min-width: 70px; }
-.rows { position: relative; user-select: none; -webkit-user-select: none; }
-.ov-row { display: grid; grid-template-columns: var(--lp-list-col) minmax(0, 1fr); padding-right: 16px; border-top: 1px solid var(--divider-color); }
+/* The day scrolls sideways under a red line that stays in the middle; where it stands is the simulated time. */
+.timeline { position: relative; --lp-side: 0px; --lp-day: 1000px; }
+.tl-scroll { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; cursor: grab; }
+.tl-scroll.panning { cursor: grabbing; }
+.tl-content { width: max-content; user-select: none; -webkit-user-select: none; }
+.ov-row { display: flex; border-top: 1px solid var(--divider-color); }
 .ov-row.axis { border-top: 0; }
+.ov-row > :first-child { position: sticky; left: 0; z-index: 2; flex: none; width: var(--lp-list-col); background: var(--ha-card-background, var(--card-background-color));
+  border-right: 1px solid var(--divider-color); }
+.tl-day { position: relative; flex: none; width: var(--lp-day); margin: 0 var(--lp-side); min-height: 56px; box-shadow: -1px 0 var(--divider-color), 1px 0 var(--divider-color);
+  background-image: linear-gradient(to right, var(--divider-color) 1px, transparent 1px); background-size: calc(100% / 24) 100%; }
+.axis .tl-day { min-height: 30px; }
+.tl-day span { position: absolute; bottom: 6px; padding-left: 4px; font-size: 11px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
+.tl-day i { position: absolute; top: 0; bottom: 0; background: var(--lp-night); }
+.playhead { position: absolute; top: 0; bottom: 0; left: calc(var(--lp-list-col) + var(--lp-side)); z-index: 3; width: 2px; margin-left: -1px; background: var(--lp-cursor); pointer-events: none; }
+.knob { position: absolute; top: 4px; left: 50%; padding: 1px 8px; border-radius: 10px; transform: translateX(-50%); pointer-events: auto; cursor: default;
+  font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; background: var(--lp-cursor); color: #fff; white-space: nowrap; }
 .flow-name { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; padding: 8px 12px 8px 16px; transition: background-color .15s; }
-.flow-name:hover { background: var(--lp-hover); }
+.flow-name:hover { background: color-mix(in srgb, var(--primary-text-color) 6%, var(--ha-card-background, var(--card-background-color))); }
 .flow-name:focus-visible { outline-offset: -2px; }
 .flow-title { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-weight: 500; line-height: 1.3; }
 .flow-title > span:first-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
@@ -534,20 +517,8 @@ main { max-width: 1040px; margin: 0 auto; padding: 16px 16px 96px; display: flex
 .flow-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 12px; color: var(--secondary-text-color); --mdc-icon-size: 14px; }
 .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--warning-color, #ffa600); }
 .pill { flex: none; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 500; color: var(--secondary-text-color); background: color-mix(in srgb, var(--secondary-text-color) 18%, transparent); }
-.mini, .axis-track { position: relative; touch-action: pan-y; cursor: ew-resize; }
-.mini { margin: 8px 0; min-height: 44px; border-radius: 6px; background-color: var(--lp-fill);
-  background-image: linear-gradient(to right, var(--divider-color) 1px, transparent 1px); background-size: 25% 100%; }
-.mini i { position: absolute; top: 0; bottom: 0; background: var(--lp-night); border-radius: 6px; }
 .mark { position: absolute; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .1); }
 .ov-row.off .mark { opacity: .4; filter: grayscale(1); }
-.cursor { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--lp-cursor); pointer-events: none; z-index: 3; }
-.axis-track { height: 34px; touch-action: none; }
-.axis-track span { position: absolute; bottom: 4px; font-size: 11px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; transform: translateX(-50%); }
-.axis-track span:first-of-type { transform: none; }
-.axis-track span:last-of-type { transform: translateX(-100%); }
-.knob { position: absolute; top: 2px; z-index: 4; padding: 1px 8px; border-radius: 10px; transform: translateX(-50%); cursor: ew-resize;
-  font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; background: var(--lp-cursor); color: #fff; }
-.knob::after { content: ""; position: absolute; left: 50%; bottom: -10px; height: 10px; width: 2px; margin-left: -1px; background: var(--lp-cursor); }
 .ov-bottom { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; padding: 16px; border-top: 1px solid var(--divider-color); }
 .ov-bottom h3 { font-size: 16px; font-weight: 500; }
 .ov-bottom .hint { margin: 2px 0 12px; }
@@ -593,8 +564,9 @@ main { max-width: 1040px; margin: 0 auto; padding: 16px 16px 96px; display: flex
 }
 .grid-track { position: relative; background-image: linear-gradient(to right, var(--divider-color) 1px, transparent 1px); background-size: calc(100% / 12) 100%; }
 .track { height: 52px; cursor: copy; overflow: hidden; }
+.cursor { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--lp-cursor); pointer-events: none; z-index: 3; }
 .night { position: absolute; top: 0; bottom: 0; background: var(--lp-night); pointer-events: none; }
-.axis .grid-track { height: 44px; background: none; }
+.axis .grid-track { height: 44px; }
 .tick { position: absolute; bottom: 6px; font-size: 11px; color: var(--secondary-text-color); transform: translateX(-50%); font-variant-numeric: tabular-nums; }
 .tick:first-child { transform: none; padding-left: 4px; }
 .sunmark { position: absolute; top: 4px; display: flex; align-items: center; gap: 2px; font-size: 11px; font-weight: 500; color: var(--lp-sun);
@@ -634,14 +606,6 @@ main { max-width: 1040px; margin: 0 auto; padding: 16px 16px 96px; display: flex
 .detail-head h3 { flex: 1; min-width: 0; font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
 .look { display: flex; flex-direction: column; gap: 16px; }
 .modes { height: 40px; --control-select-padding: 3px; --control-select-border-radius: 12px; }
-.look-body { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; }
-.look-side { flex: 1 1 260px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.swatches { display: flex; flex-wrap: wrap; gap: 8px; }
-.swatches button { width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15); }
-.swatches button[aria-pressed=true] { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15), 0 0 0 2px var(--card-background-color), 0 0 0 4px var(--primary-text-color); }
-.wheel { position: relative; flex: none; width: min(100%, 200px); aspect-ratio: 1; border-radius: 50%; cursor: crosshair; touch-action: none;
-  background: radial-gradient(closest-side, #fff, transparent), conic-gradient(from 90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .1); }
-.wheel i { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 3px solid #fff; border-radius: 50%; pointer-events: none; box-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
 .conditions { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
 .cond { align-self: stretch; }
 .cond-head { display: flex; align-items: center; min-height: 48px; padding-right: 4px; }
@@ -664,7 +628,7 @@ main { max-width: 1040px; margin: 0 auto; padding: 16px 16px 96px; display: flex
 .legend ha-icon { color: var(--secondary-text-color); }
 .savebar { position: sticky; bottom: 16px; z-index: 6; align-self: flex-end; display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 16px; border-radius: 28px;
   background: var(--card-background-color); box-shadow: 0 2px 12px rgba(0, 0, 0, .3); }
-.savebar span { font-size: 13px; color: var(--secondary-text-color); }
+.savebar > span { font-size: 13px; color: var(--secondary-text-color); }
 
 @media (pointer: coarse) {
   .grip { display: none; }
@@ -676,8 +640,7 @@ main { max-width: 1040px; margin: 0 auto; padding: 16px 16px 96px; display: flex
   .lines { min-width: 640px; }
   .flow-name { padding-left: 12px; }
   .line-name:not(.sel) ha-icon-button, .line-name > ha-icon { display: none; }
-  .look-body { justify-content: center; }
-  .savebar span { display: none; }
+  .savebar > span { display: none; }
 }
 `;
 
@@ -780,14 +743,6 @@ function hueOf([r, g, b]) {
   return [mod(sector * 60, 360), delta / max];
 }
 
-function hsToRgb(hue, saturation) {
-  const channel = (n) => {
-    const k = (n + hue / 60) % 6;
-    return Math.round(255 * (1 - saturation * Math.max(0, Math.min(k, 4 - k, 1))));
-  };
-  return [channel(5), channel(3), channel(1)];
-}
-
 function kelvinToRgb(kelvin) {
   const share = clamp((kelvin - 2000) / 4500, 0, 1);
   const cool = [215, 228, 255];
@@ -823,11 +778,6 @@ function lookColors(look) {
   const rgb = look.mode === "white" ? kelvinToRgb(look.kelvin) : look.rgb;
   const luminance = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
   return [`rgb(${rgb.join(",")})`, luminance > 0.55 ? "#1a1a1a" : "#ffffff"];
-}
-
-function sameLook(look, preset) {
-  if (look.mode !== preset.mode) return false;
-  return preset.mode === "white" ? look.kelvin === preset.kelvin : preset.rgb.every((v, i) => v === look.rgb[i]);
 }
 
 function newLook() {
@@ -1513,16 +1463,29 @@ class LightPlannerPanel extends HTMLElement {
       (value) => this._simulate(Number(value), this._minute),
       { label: this._t("day"), className: "day-select" },
     );
-    const scrub = {
-      onpointerdown: (event) => this._scrubStart(event),
-      onpointermove: (event) => this._scrubMove(event),
-      onpointerup: () => (this._scrubbing = false),
-      onpointercancel: () => (this._scrubbing = false),
-    };
+    const scroller = h("div", {
+      class: "tl-scroll",
+      onscroll: () => this._scrolled(),
+      onpointerdown: (event) => this._panStart(event),
+      onpointermove: (event) => this._panMove(event),
+      onpointerup: () => this._panEnd(),
+      onpointercancel: () => this._panEnd(),
+    });
+    const knob = h("div", {
+      class: "knob",
+      tabindex: 0,
+      role: "slider",
+      "aria-label": this._t("time_cursor"),
+      "aria-valuemin": 0,
+      "aria-valuemax": DAY - 1,
+      onkeydown: (event) => this._knobKey(event),
+    });
     this._ov = {
       days,
-      clock: h("span", { class: "clock" }),
-      rows: h("div", { class: "rows", ...scrub }),
+      scroller,
+      knob,
+      content: h("div", { class: "tl-content" }),
+      timeline: h("div", { class: "timeline" }, scroller, h("div", { class: "playhead" }, knob)),
       lightsTitle: h("h3"),
       lights: h("div"),
       agendaTitle: h("h3"),
@@ -1541,14 +1504,13 @@ class LightPlannerPanel extends HTMLElement {
         "div",
         { class: "ov-controls" },
         days,
-        this._ov.clock,
         haButton(this._t("now"), {
           icon: "mdi:clock-outline",
           appearance: "plain",
           onclick: () => this._simulate(weekdayOf(new Date()), minuteOf(new Date())),
         }),
       ),
-      this._ov.rows,
+      this._ov.timeline,
       h(
         "div",
         { class: "ov-bottom" },
@@ -1556,10 +1518,61 @@ class LightPlannerPanel extends HTMLElement {
         h("section", {}, this._ov.agendaTitle, this._ov.agenda),
       ),
     );
+    scroller.append(this._ov.content);
+    // The width of a day follows the card: half a day fits on a wide screen, a quarter on a phone.
+    new ResizeObserver(() => this._sizeTimeline()).observe(scroller);
     this._renderRows();
     this._renderLights();
     this._renderAgenda();
     return card;
+  }
+
+  _sizeTimeline() {
+    const { scroller, timeline } = this._ov ?? {};
+    if (!scroller?.isConnected) return;
+    const visible = scroller.clientWidth - parseFloat(getComputedStyle(timeline).getPropertyValue("--lp-list-col"));
+    if (visible <= 0) return;
+    timeline.style.setProperty("--lp-side", `${visible / 2}px`);
+    timeline.style.setProperty("--lp-day", `${visible * (visible < 480 ? 4 : 2)}px`);
+    this._scrollTo(this._minute);
+  }
+
+  _dayWidth() {
+    return this._ov.content.querySelector(".tl-day")?.getBoundingClientRect().width || 1;
+  }
+
+  // The red line stands in the middle, so scrolling by one day's width covers 00:00 to 24:00.
+  _scrollTo(minute, smooth = false) {
+    this._scrollTarget = minute;
+    this._ov.scroller.scrollTo({ left: (minute / DAY) * this._dayWidth(), behavior: smooth ? "smooth" : "instant" });
+  }
+
+  _scrolled() {
+    const minute = clamp(Math.round((this._ov.scroller.scrollLeft / this._dayWidth()) * DAY), 0, DAY - 1);
+    // A scroll we asked for lands on its minute, not on a rounding of its pixels.
+    const target = this._scrollTarget;
+    const settled = target !== undefined && Math.abs(minute - target) <= 1 ? target : minute;
+    if (settled === target) this._scrollTarget = undefined;
+    if (settled !== this._minute) this._simulate(this._day, settled, true);
+  }
+
+  // A mouse drags the day the way a finger does.
+  _panStart(event) {
+    if (event.pointerType !== "mouse" || event.button !== 0 || event.target.closest(".flow-name")) return;
+    this._pan = { x: event.clientX, left: this._ov.scroller.scrollLeft };
+    this._ov.scroller.setPointerCapture(event.pointerId);
+    this._ov.scroller.classList.add("panning");
+  }
+
+  _panMove(event) {
+    if (!this._pan) return;
+    this._scrollTarget = undefined;
+    this._ov.scroller.scrollLeft = this._pan.left - (event.clientX - this._pan.x);
+  }
+
+  _panEnd() {
+    this._pan = null;
+    this._ov?.scroller.classList.remove("panning");
   }
 
   _renderRows() {
@@ -1571,30 +1584,19 @@ class LightPlannerPanel extends HTMLElement {
             [0, sun.sunrise],
           ]
         : [];
-    // Kept across renders, so keyboard focus survives every preview update.
-    const knob = (this._ov.knob ??= h("div", {
-      class: "knob",
-      tabindex: 0,
-      role: "slider",
-      "aria-label": this._t("time_cursor"),
-      "aria-valuemin": 0,
-      "aria-valuemax": DAY - 1,
-      onkeydown: (event) => this._knobKey(event),
-    }));
     const axis = h(
       "div",
       { class: "ov-row axis" },
       h("div"),
       h(
         "div",
-        { class: "axis-track" },
-        [0, 6, 12, 18, 24].map((hour) => h("span", { style: `left:${(hour / 24) * 100}%` }, pad(hour))),
-        knob,
+        { class: "tl-day" },
+        [...Array(24).keys()].map((hour) => h("span", { style: `left:${(hour / 24) * 100}%` }, pad(hour))),
       ),
     );
     const rows = this._flows.map((flow) => {
       const bars = this._preview?.flows?.[flow.id]?.bars ?? {};
-      const height = 36 / Math.max(1, flow.rows.length);
+      const height = 40 / Math.max(1, flow.rows.length);
       const marks = flow.rows.flatMap((row, index) =>
         row.bars.flatMap((bar) =>
           (bars[bar.id] ?? []).map(([from, to]) => {
@@ -1602,7 +1604,7 @@ class LightPlannerPanel extends HTMLElement {
             return h("div", {
               class: `mark ${paint}`,
               title: `${toClock(from * 60)}–${toClock(to * 60)} · ${this._rowName(row)} · ${this._startEffect(row, bar)}`,
-              style: `${style}${placed(from * 60, (to - from) * 60)};top:${4 + index * height}px;height:${Math.max(3, height - 2)}px`,
+              style: `${style}${placed(from * 60, (to - from) * 60)};top:${8 + index * height}px;height:${Math.max(3, height - 2)}px`,
             });
           }),
         ),
@@ -1633,15 +1635,13 @@ class LightPlannerPanel extends HTMLElement {
         ),
         h(
           "div",
-          { class: "mini" },
+          { class: "tl-day" },
           nights.map(([from, to]) => h("i", { style: placed(from * 60, (to - from) * 60) })),
           marks,
-          h("div", { class: "cursor" }),
         ),
       );
     });
-    this._ov.axis = axis.lastChild;
-    fill(this._ov.rows, axis, ...rows);
+    fill(this._ov.content, axis, ...rows);
     this._placeCursor();
   }
 
@@ -1739,10 +1739,11 @@ class LightPlannerPanel extends HTMLElement {
     );
   }
 
-  _simulate(day, minute) {
+  _simulate(day, minute, fromScroll = false) {
     const dayChanged = day !== this._day;
     this._day = day;
     this._minute = clamp(minute, 0, DAY - 1);
+    if (this._ov && !fromScroll) this._scrollTo(this._minute, true);
     this._placeCursor();
     if (this._ov && dayChanged) this._renderAgenda();
     this._requestPreview();
@@ -1751,33 +1752,15 @@ class LightPlannerPanel extends HTMLElement {
   _placeCursor() {
     const minute = this._minute;
     if (this._ov) {
-      const { days, clock, rows } = this._ov;
+      const { days, knob } = this._ov;
       days.value = String(this._day);
-      clock.textContent = toClock(minute);
       this._ov.lightsTitle.textContent = this._t("lights_at", { time: toClock(minute) });
-      for (const line of rows.querySelectorAll(".cursor, .knob")) line.style.left = percent(minute);
-      const { knob } = this._ov;
       knob.textContent = toClock(minute);
       knob.setAttribute("aria-valuenow", minute);
       knob.setAttribute("aria-valuetext", toClock(minute));
       if (this._preview?.agenda) this._renderAgenda();
     }
     for (const line of this._ed?.simLines ?? []) line.style.left = percent(this._relative(minute, this._axis ?? 0));
-  }
-
-  // By touch only the axis scrubs, so a swipe over the list still scrolls the page.
-  _scrubStart(event) {
-    const surface = event.target.closest(event.pointerType === "mouse" ? ".mini, .axis-track" : ".axis-track");
-    if (!surface || (event.pointerType === "mouse" && event.button !== 0)) return;
-    this._scrubbing = true;
-    this._ov.rows.setPointerCapture(event.pointerId);
-    this._scrubMove(event);
-  }
-
-  _scrubMove(event) {
-    if (!this._scrubbing) return;
-    const box = this._ov.axis.getBoundingClientRect();
-    this._simulate(this._day, Math.round(((event.clientX - box.left) / box.width) * DAY));
   }
 
   _knobKey(event) {
@@ -2630,40 +2613,25 @@ class LightPlannerPanel extends HTMLElement {
 
   _lookEditor(bar) {
     const look = bar.look;
-    const box = h("div", { class: "look" });
-    const draw = () => {
-      const modes = segmented(
-        LOOK_MODES.map((mode) => ({ value: mode, label: this._t(`look_mode.${mode}`) })),
-        look.mode,
-        (mode) => {
-          look.mode = mode;
-          this._renderDetail();
-          this._changed();
-        },
-        { label: this._t("look"), className: "modes" },
-      );
-      this._syncSwatches = null;
-      const lit = look.mode !== "off" && look.mode !== "unchanged";
-      fill(
-        box,
-        modes,
-        lit
-          ? h(
-              "div",
-              { class: "look-body" },
-              look.mode === "color" ? this._colorWheel(look) : null,
-              h("div", { class: "look-side" }, look.mode === "keep" ? null : this._swatches(look, draw), this._lookForm(look)),
-            )
-          : null,
-      );
-    };
-    draw();
-    return box;
+    const modes = segmented(
+      LOOK_MODES.map((mode) => ({ value: mode, label: this._t(`look_mode.${mode}`) })),
+      look.mode,
+      (mode) => {
+        look.mode = mode;
+        this._renderDetail();
+        this._changed();
+      },
+      { label: this._t("look"), className: "modes" },
+    );
+    const lit = look.mode !== "off" && look.mode !== "unchanged";
+    return h("div", { class: "look" }, modes, lit && this._lookForm(look));
   }
 
+  // Color, color temperature and brightness, the way a light action sets them in an automation.
   _lookForm(look) {
     const schema = () => [
       ...(look.mode === "white" ? [{ name: "kelvin", selector: { color_temp: { unit: "kelvin", min: 2000, max: 6500 } } }] : []),
+      ...(look.mode === "color" ? [{ name: "rgb", selector: { color_rgb: {} } }] : []),
       { name: "set_brightness", selector: { boolean: {} } },
       ...(look.brightness === null
         ? []
@@ -2671,91 +2639,25 @@ class LightPlannerPanel extends HTMLElement {
     ];
     const data = () => ({
       kelvin: clamp(look.kelvin, 2000, 6500),
+      rgb: look.rgb,
       set_brightness: look.brightness !== null,
       brightness: look.brightness ?? 80,
     });
-    const labels = { kelvin: this._t("temperature"), set_brightness: this._t("set_brightness"), brightness: this._t("brightness") };
+    const labels = {
+      kelvin: this._t("temperature"),
+      rgb: this._t("color"),
+      set_brightness: this._t("set_brightness"),
+      brightness: this._t("brightness"),
+    };
     return this._form(schema(), data(), labels, (value, form) => {
       const before = data();
       if (value.kelvin !== before.kelvin) look.kelvin = value.kelvin;
+      if (Array.isArray(value.rgb) && value.rgb.length === 3) look.rgb = value.rgb.map((channel) => clamp(Math.round(channel), 0, 255));
       look.brightness = value.set_brightness ? (value.brightness ?? 80) : null;
       if (value.set_brightness !== before.set_brightness) form.schema = schema();
       form.data = data();
-      this._syncSwatches?.();
       this._changed();
     });
-  }
-
-  _swatches(look, draw) {
-    const buttons = PRESETS.map(([key, preset]) => [
-      h("button", {
-        type: "button",
-        "aria-label": this._t(key),
-        title: this._t(key),
-        style: `background:${lookColors({ ...newLook(), ...preset })[0]}`,
-        onclick: () => {
-          Object.assign(look, preset);
-          draw();
-          this._changed();
-        },
-      }),
-      preset,
-    ]);
-    this._syncSwatches = () => {
-      for (const [swatch, preset] of buttons) swatch.setAttribute("aria-pressed", String(sameLook(look, preset)));
-    };
-    this._syncSwatches();
-    return h(
-      "div",
-      { class: "swatches" },
-      buttons.map(([swatch]) => swatch),
-    );
-  }
-
-  _colorWheel(look) {
-    const dot = h("i");
-    const place = () => {
-      const [hue, saturation] = hueOf(look.rgb);
-      const angle = (hue * Math.PI) / 180;
-      dot.style.cssText = `left:${50 + 50 * saturation * Math.cos(angle)}%;top:${50 + 50 * saturation * Math.sin(angle)}%;background:rgb(${look.rgb.join(",")})`;
-    };
-    const set = (hue, saturation) => {
-      look.rgb = hsToRgb(hue, saturation);
-      place();
-      this._syncSwatches?.();
-      this._changed();
-    };
-    const pick = (event) => {
-      const box = wheel.getBoundingClientRect();
-      const x = ((event.clientX - box.left) / box.width) * 2 - 1;
-      const y = ((event.clientY - box.top) / box.height) * 2 - 1;
-      set(mod((Math.atan2(y, x) * 180) / Math.PI, 360), Math.min(1, Math.hypot(x, y)));
-    };
-    const wheel = h(
-      "div",
-      {
-        class: "wheel",
-        tabindex: 0,
-        role: "slider",
-        "aria-label": this._t("color"),
-        onpointerdown: (event) => {
-          wheel.setPointerCapture(event.pointerId);
-          pick(event);
-        },
-        onpointermove: (event) => wheel.hasPointerCapture(event.pointerId) && pick(event),
-        onkeydown: (event) => {
-          const [hue, saturation] = hueOf(look.rgb);
-          const turn = { ArrowLeft: -5, ArrowRight: 5 }[event.key] ?? 0;
-          const fade = { ArrowDown: -0.05, ArrowUp: 0.05 }[event.key] ?? 0;
-          if (!turn && !fade) return;
-          event.preventDefault();
-          set(mod(hue + turn, 360), clamp(saturation + fade, 0, 1));
-        },
-      },
-      dot,
-    );
-    place();
-    return wheel;
   }
 }
 

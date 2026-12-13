@@ -27,19 +27,19 @@ Say your evening lights start at sunset, two more lamps join at 17:30, one goes 
 - **Home Assistant's own target picker**: lights, devices, areas, floors, labels and scenes, several in one row. A newly labeled light joins on its own. From Home Assistant 2026.11 you can exclude things from a target, such as a device's status LED.
 - **Start** at a time, at sunset or sunrise with an offset, or when the sun drops below an elevation, optionally "not before" a time.
 - **End** at a time or at sunset or sunrise with an offset, then turn off, restore the previous state, or do nothing.
-- **Looks per time window**: white, any color from a color wheel, keep color, off, or leave alone.
+- **Looks per time window**: white at a color temperature, any color, keep color, off, or leave alone, set with Home Assistant's own controls.
 - **Weekdays** and **conditions**, shown like the conditions of an automation: anyone, everyone, or nobody home, or a specific person.
 - **Arriving home** applies whatever is scheduled at that moment, even if you missed the start.
 - **Manual changes**: an optional condition per flow leaves lights alone that someone or something else changed.
-- **One overview for the day**: every flow on a shared timeline, a schedule listing what happens at what time, and the state of every light at the moment you drag the time cursor to.
+- **One overview for the day**: every flow on a shared timeline, a schedule listing what happens at what time, and the state of every light at the moment under the red line. Scroll the day to move through it.
 - **Plain-language summary** of what each flow does.
 - **English and German**, following your Home Assistant language.
 
 ![Picking a target and leaving something out](https://raw.githubusercontent.com/EReaso/light-planner/main/docs/images/target-picker.png)
 
-![Dragging the time cursor across the day while the lights and the schedule follow](https://raw.githubusercontent.com/EReaso/light-planner/main/docs/images/simulation.gif)
+![Scrolling the day under the red line while the lights and the schedule follow](https://raw.githubusercontent.com/EReaso/light-planner/main/docs/images/simulation.gif)
 
-<img src="https://raw.githubusercontent.com/EReaso/light-planner/main/docs/images/editor.png" alt="Editing a time window with the color wheel" width="60%">
+<img src="https://raw.githubusercontent.com/EReaso/light-planner/main/docs/images/editor.png" alt="Editing a time window" width="60%">
 
 ## Requirements
 
