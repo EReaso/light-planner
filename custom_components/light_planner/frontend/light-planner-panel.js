@@ -13,6 +13,10 @@ const I18N = {
     row_one: "{count} row",
     row_other: "{count} rows",
     enabled: "Enabled",
+    disabled: "Disabled",
+    menu: "Menu",
+    days: "Days",
+    help: "How the timeline works",
     name: "Flow name",
     name_placeholder: "Evening lights",
     remove: "Remove {name}",
@@ -184,6 +188,10 @@ const I18N = {
     row_one: "{count} Zeile",
     row_other: "{count} Zeilen",
     enabled: "Aktiv",
+    disabled: "Deaktiviert",
+    menu: "Menü",
+    days: "Tage",
+    help: "So funktioniert die Zeitleiste",
     name: "Name des Flows",
     name_placeholder: "Abendlicht",
     remove: "{name} entfernen",
@@ -372,150 +380,286 @@ const PRESETS = [
 const HANDLE = 36;
 
 const STYLE = `
-:host { display: block; min-height: 100%; background: var(--primary-background-color); color: var(--primary-text-color);
-  font-family: var(--paper-font-body1_-_font-family, var(--ha-font-family-body, sans-serif)); font-size: 14px; }
+:host {
+  --lp-radius: var(--ha-card-border-radius, 12px);
+  --lp-radius-s: 8px;
+  --lp-pad: 16px;
+  --lp-name-col: 184px;
+  --lp-hover: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+  --lp-fill: var(--input-fill-color, color-mix(in srgb, var(--primary-text-color) 4%, transparent));
+  --lp-tint: color-mix(in srgb, var(--primary-color) 16%, var(--card-background-color));
+  --lp-panel: color-mix(in srgb, var(--primary-text-color) 3%, var(--card-background-color));
+  --lp-night: color-mix(in srgb, var(--primary-text-color) 4%, transparent);
+  --lp-sun: var(--warning-color, #e08a00);
+  display: block; min-height: 100%; background: var(--primary-background-color); color: var(--primary-text-color);
+  font-family: var(--paper-font-body1_-_font-family, var(--ha-font-family-body, Roboto, sans-serif)); font-size: 14px; line-height: 1.43;
+  -webkit-font-smoothing: antialiased;
+}
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-header { display: flex; align-items: center; gap: 8px; height: var(--header-height, 56px); padding: 0 16px;
-  background: var(--app-header-background-color, var(--primary-color)); color: var(--app-header-text-color, #fff); font-size: 20px; }
-header button { background: none; border: 0; color: inherit; padding: 8px; font-size: 20px; line-height: 1; min-height: 0; }
-main { max-width: 960px; margin: 0 auto; padding: 16px; }
-.card { background: var(--card-background-color); border: 1px solid var(--divider-color); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
-.head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+h1, h2, h3, h4, p { margin: 0; }
+
+/* Page */
+header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 4px; height: var(--header-height, 56px); padding: 0 16px;
+  background: var(--app-header-background-color, var(--primary-color)); color: var(--app-header-text-color, #fff); border-bottom: var(--app-header-border-bottom, none); }
+header h1 { font-size: 20px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+header .icon-btn { margin-left: -8px; color: inherit; }
+main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 40px; display: flex; flex-direction: column; gap: 16px; }
+.card { background: var(--ha-card-background, var(--card-background-color)); border: var(--ha-card-border-width, 1px) solid var(--ha-card-border-color, var(--divider-color));
+  border-radius: var(--lp-radius); box-shadow: var(--ha-card-box-shadow, none); padding: var(--lp-pad); }
+.head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.head h2 { font-size: 16px; font-weight: 500; }
 .muted { color: var(--secondary-text-color); font-size: 12px; }
-.sec { color: var(--secondary-text-color); font-size: 12px; font-weight: 500; margin: 18px 0 8px; }
-button, select, input { font: inherit; color: var(--primary-text-color); }
-button { background: transparent; border: 1px solid var(--divider-color); border-radius: 8px; padding: 6px 12px; min-height: 36px; cursor: pointer; }
-button:hover { background: var(--secondary-background-color); }
-button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
-button.primary { background: var(--primary-color); border-color: var(--primary-color); color: var(--text-primary-color, #fff); }
-button.primary:hover { filter: brightness(1.08); background: var(--primary-color); }
-button.danger { color: var(--error-color); }
-select, input[type=text], input[type=time], input[type=number] { width: 100%; min-height: 36px; padding: 4px 8px; border-radius: 8px;
-  border: 1px solid var(--divider-color); background: var(--secondary-background-color); }
-input[type=range] { width: 100%; accent-color: var(--primary-color); }
-input[type=checkbox] { accent-color: var(--primary-color); width: 18px; height: 18px; margin: 0; }
-label.fld { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--secondary-text-color); min-width: 0; }
-label.check { display: inline-flex; align-items: center; gap: 8px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.sec { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 500; margin: 28px 0 12px; }
+.sub { color: var(--secondary-text-color); font-size: 12px; font-weight: 500; margin: 0 0 8px; }
+.hint { font-size: 13px; color: var(--secondary-text-color); }
+.error { margin: 12px 0 0; padding: 10px 12px; border-radius: var(--lp-radius-s); font-size: 13px;
+  background: color-mix(in srgb, var(--error-color) 12%, transparent); color: var(--error-color); }
+.error:empty { display: none; }
+main > .error { margin: 0; }
+
+/* Controls */
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
+button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+ha-icon { flex: none; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 16px; border-radius: 18px;
+  border: 1px solid var(--divider-color); font-size: 14px; font-weight: 500; white-space: nowrap; --mdc-icon-size: 18px; transition: background-color .15s, filter .15s; }
+.btn:has(ha-icon) { padding-left: 12px; }
+.btn:hover { background: var(--lp-hover); }
+.btn.text { border-color: transparent; }
+.btn.primary { background: var(--primary-color); border-color: transparent; color: var(--text-primary-color, #fff); }
+.btn.primary:hover { filter: brightness(1.1); }
+.btn.danger { color: var(--error-color); }
+.btn.danger.armed { background: var(--error-color); color: #fff; }
+.icon-btn { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 40px; border-radius: 50%; --mdc-icon-size: 24px; }
+.icon-btn.small { width: 28px; height: 28px; color: var(--secondary-text-color); --mdc-icon-size: 18px; }
+.icon-btn:hover { background: var(--lp-hover); color: var(--primary-text-color); }
+select, input[type=text], input[type=time], input[type=number] { width: 100%; height: 40px; padding: 0 12px; font: inherit; font-size: 14px;
+  color: var(--primary-text-color); background-color: var(--lp-fill); border: 1px solid var(--divider-color); border-radius: var(--lp-radius-s); transition: border-color .15s; }
+select { appearance: none; -webkit-appearance: none; padding-right: 36px; text-overflow: ellipsis; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23888' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 8px center; background-size: 20px; }
+select:hover, input[type=text]:hover, input[type=time]:hover, input[type=number]:hover { border-color: var(--secondary-text-color); }
+select:focus-visible, input[type=text]:focus-visible, input[type=time]:focus-visible, input[type=number]:focus-visible {
+  outline: none; border-color: var(--primary-color); box-shadow: inset 0 0 0 1px var(--primary-color); }
+input[type=time] { font-variant-numeric: tabular-nums; }
+label.fld, div.fld { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 12px; font-weight: 500; color: var(--secondary-text-color); }
+.fld-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fld-head output { color: var(--primary-text-color); font-variant-numeric: tabular-nums; }
+.field-icon { display: inline-flex; align-items: center; gap: 4px; --mdc-icon-size: 16px; }
+label.check { display: inline-flex; align-items: center; gap: 12px; cursor: pointer; font-size: 14px; }
+label.check .field-icon { gap: 8px; --mdc-icon-size: 18px; }
+label.check .field-icon ha-icon { color: var(--secondary-text-color); }
+input.switch { appearance: none; -webkit-appearance: none; flex: none; width: 36px; height: 20px; margin: 0; border-radius: 10px; cursor: pointer;
+  background: radial-gradient(circle, #fff 0 7px, transparent 7.5px) 2px 2px / 16px 16px no-repeat, color-mix(in srgb, var(--secondary-text-color) 50%, transparent);
+  transition: background-color .15s, background-position .15s; }
+input.switch:checked { background-color: var(--primary-color); background-position: 18px 2px, 0 0; }
+input[type=range] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 28px; margin: 0; padding: 0; background: transparent; cursor: pointer; --pos: 50%; }
+input[type=range]:focus-visible { outline: none; }
+input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px;
+  background: linear-gradient(to right, var(--primary-color) var(--pos), color-mix(in srgb, var(--secondary-text-color) 35%, transparent) var(--pos)); }
+input[type=range]::-moz-range-track { height: 4px; border-radius: 2px;
+  background: linear-gradient(to right, var(--primary-color) var(--pos), color-mix(in srgb, var(--secondary-text-color) 35%, transparent) var(--pos)); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border: 0; border-radius: 50%; background: var(--primary-color); transition: box-shadow .15s; }
+input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--primary-color); transition: box-shadow .15s; }
+input[type=range]:hover::-webkit-slider-thumb, input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary-color) 22%, transparent); }
+input[type=range]:hover::-moz-range-thumb, input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary-color) 22%, transparent); }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 1px; max-width: 100%; background: var(--divider-color); border: 1px solid var(--divider-color); border-radius: var(--lp-radius-s); overflow: hidden; }
+.seg button { flex: 1 0 auto; height: 38px; min-width: 44px; padding: 0 12px; background: var(--card-background-color); color: var(--secondary-text-color);
+  font-size: 13px; font-weight: 500; transition: background-color .15s, color .15s; }
+.seg button:hover { color: var(--primary-text-color); background: color-mix(in srgb, var(--primary-text-color) 5%, var(--card-background-color)); }
+.seg button[aria-pressed=true] { background: var(--lp-tint); color: var(--primary-text-color); }
+.seg button:focus-visible { outline-offset: -2px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 2px; min-height: 32px; padding: 0 2px 0 12px; border-radius: 16px; font-size: 13px; background: var(--lp-tint); }
+
+/* Flow list */
+.flows { overflow: hidden; }
+.flows .head { margin-bottom: 12px; }
+.flow-axis, .flow { display: grid; grid-template-columns: 216px minmax(0, 1fr); }
+.flow-axis { margin: 0 calc(-1 * var(--lp-pad)); padding-right: var(--lp-pad); }
+.axis-all { position: relative; height: 18px; }
+.axis-all span { position: absolute; bottom: 2px; font-size: 11px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
+.flow-list { margin: 0 calc(-1 * var(--lp-pad)) calc(-1 * var(--lp-pad)); }
+.flow { align-items: stretch; width: 100%; min-height: 60px; padding: 0 var(--lp-pad) 0 0; border-top: 1px solid var(--divider-color); text-align: left; transition: background-color .15s; }
+.flow:hover { background: var(--lp-hover); }
+.flow.sel { background: color-mix(in srgb, var(--primary-color) 12%, transparent); }
+.flow:focus-visible { outline-offset: -2px; }
+.flow-name { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 8px 12px 8px var(--lp-pad); min-width: 0; }
+.flow-title { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-weight: 500; line-height: 1.3; min-width: 0; }
+.flow-title > span:first-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; hyphens: auto; }
+.flow-meta { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 12px; color: var(--secondary-text-color); --mdc-icon-size: 14px; }
+.dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--warning-color, #ffa600); }
+.badge { flex: none; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 500; color: var(--secondary-text-color); background: color-mix(in srgb, var(--secondary-text-color) 18%, transparent); }
+.flow.off .flow-title > span:first-child { color: var(--secondary-text-color); }
+.mini { position: relative; overflow: hidden; margin: 8px 0; border-radius: 6px; background-color: var(--lp-fill);
+  background-image: linear-gradient(to right, var(--divider-color) 1px, transparent 1px); background-size: 25% 100%; }
+.mini i { position: absolute; top: 0; bottom: 0; background: var(--lp-night); }
+.mini .mark { position: absolute; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .1); }
+.mini.off .mark { opacity: .4; filter: grayscale(1); }
+.mini .now { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--error-color); }
+
+/* Editor */
+.flow-head { display: flex; align-items: center; gap: 16px; }
+input.title-input { flex: 1; min-width: 0; height: 44px; margin-left: -9px; padding: 0 8px; font-size: 20px; font-weight: 500; background: transparent; border-color: transparent; }
+.settings { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; }
+.settings > .fld, .behavior > .fld { flex: 1 1 180px; }
+.settings > .days-fld { flex: 0 1 auto; }
+.behavior { display: contents; }
+.manual { margin-top: 20px; }
+.manual-body { display: flex; flex-direction: column; gap: 12px; margin: 6px 0 0 48px; }
+label.inline-num { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--secondary-text-color); }
+label.inline-num input { width: 80px; flex: none; }
+.frame { border: 1px solid var(--divider-color); border-radius: var(--lp-radius); overflow: hidden; }
 .scroll { overflow-x: auto; }
 .lines { min-width: 760px; }
-.line { display: grid; grid-template-columns: 170px minmax(0, 1fr); border-top: 1px solid var(--divider-color); }
+.line { display: grid; grid-template-columns: var(--lp-name-col) minmax(0, 1fr); border-top: 1px solid var(--divider-color); }
 .line.axis { border-top: 0; }
-.line-name { position: sticky; left: 0; z-index: 4; background: var(--card-background-color); display: flex; align-items: center; gap: 6px;
-  padding: 4px 6px 4px 2px; font-size: 13px; font-weight: 500; line-height: 1.25; min-width: 0; overflow-wrap: break-word; }
-.line-name ha-icon { color: var(--secondary-text-color); flex: none; }
-.line-name small { display: block; font-weight: 400; font-size: 11px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.line.sel { background: color-mix(in srgb, var(--primary-color) 6%, transparent); }
+.line-name { position: sticky; left: 0; z-index: 4; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 4px 6px 12px; cursor: pointer;
+  background: var(--card-background-color); border-right: 1px solid var(--divider-color); font-size: 13px; font-weight: 500; line-height: 1.25; overflow-wrap: break-word; }
+.line.axis .line-name { cursor: default; }
+.line-name:hover { background: color-mix(in srgb, var(--primary-text-color) 4%, var(--card-background-color)); }
+.line-name.sel { background: color-mix(in srgb, var(--primary-color) 14%, var(--card-background-color)); }
+.line-name > ha-icon { color: var(--secondary-text-color); --mdc-icon-size: 20px; }
+.line-name.sel > ha-icon { color: var(--primary-color); }
+.line-name > span { flex: 1; min-width: 0; }
+.line-name small { display: block; margin-top: 1px; font-weight: 400; font-size: 12px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .line-name .clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; hyphens: auto; }
-.line-name > span { min-width: 0; }
-.line-name { cursor: pointer; }
-.line-name.sel { box-shadow: inset 2px 0 0 var(--primary-color); }
+@media (hover: hover) {
+  .line-name .icon-btn { opacity: 0; transition: opacity .15s; }
+  .line-name:hover .icon-btn, .line-name.sel .icon-btn, .line-name .icon-btn:focus-visible { opacity: 1; }
+}
 .add-row ha-selector, .detail ha-selector { display: block; }
-.line-name button { border: 0; padding: 0 4px; min-height: 24px; margin-left: auto; font-size: 15px; line-height: 1; color: var(--secondary-text-color); }
+.add-row { margin-top: 16px; }
 .grid-track { position: relative; background-image: linear-gradient(to right, var(--divider-color) 1px, transparent 1px); background-size: calc(100% / 12) 100%; }
-.track { height: 50px; cursor: copy; overflow: hidden; }
-.axis .grid-track { height: 42px; background: none; }
-.tick { position: absolute; bottom: 2px; font-size: 11px; color: var(--secondary-text-color); transform: translateX(-50%); font-variant-numeric: tabular-nums; }
-.tick.first { transform: none; }
-.sunmark { position: absolute; top: 0; font-size: 11px; color: var(--warning-color, #e08a00); display: flex; align-items: center; gap: 2px; transform: translateX(-50%); white-space: nowrap; --mdc-icon-size: 15px; }
-.sunline { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed var(--warning-color, #e08a00); pointer-events: none; }
-.simline { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid var(--error-color); pointer-events: none; z-index: 3; }
-.tbar { position: absolute; top: 8px; bottom: 8px; border-radius: 6px; display: flex; align-items: center; gap: 4px; padding: 0 5px; font-size: 11px;
-  white-space: nowrap; overflow: hidden; cursor: grab; touch-action: pan-x pan-y; user-select: none; z-index: 2; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18); --mdc-icon-size: 15px; }
+.track { height: 52px; cursor: copy; overflow: hidden; }
+.night { position: absolute; top: 0; bottom: 0; background: var(--lp-night); pointer-events: none; }
+.axis .grid-track { height: 44px; background: none; }
+.tick { position: absolute; bottom: 6px; font-size: 11px; color: var(--secondary-text-color); transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+.tick.first { transform: none; padding-left: 4px; }
+.sunmark { position: absolute; top: 4px; display: flex; align-items: center; gap: 2px; font-size: 11px; font-weight: 500; color: var(--lp-sun);
+  transform: translateX(-50%); white-space: nowrap; font-variant-numeric: tabular-nums; --mdc-icon-size: 15px; }
+.sunline { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed color-mix(in srgb, var(--lp-sun) 70%, transparent); pointer-events: none; }
+.simline { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--error-color); pointer-events: none; z-index: 3; }
+.tbar { position: absolute; top: 10px; bottom: 10px; display: flex; align-items: center; gap: 4px; padding: 0 8px; border-radius: 8px; font-size: 12px; font-weight: 500;
+  white-space: nowrap; overflow: hidden; cursor: grab; touch-action: pan-x pan-y; user-select: none; z-index: 2; --mdc-icon-size: 16px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); transition: box-shadow .15s, opacity .15s; }
+.tbar:hover { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .2), 0 1px 4px rgba(0, 0, 0, .25); }
 .tbar:active { cursor: grabbing; }
 .tbar .txt { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .tbar .spacer { flex: 1; }
-.tbar.sel { box-shadow: inset 0 0 0 2px var(--primary-text-color); touch-action: none; }
-.tbar:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
-.tbar.dim { opacity: .45; }
+.tbar.sel { outline: 2px solid var(--primary-text-color); outline-offset: 2px; touch-action: none; z-index: 3; }
+.tbar:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+.tbar.dim { opacity: .4; }
 .tbar.wrapping { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .tbar.wrapped { border-top-left-radius: 0; border-bottom-left-radius: 0; }
 .tbar.wrapping .grip.r, .tbar.wrapped .grip.l { display: none; }
-.paint-off { background: repeating-linear-gradient(135deg, var(--secondary-background-color), var(--secondary-background-color) 5px, var(--divider-color) 5px, var(--divider-color) 10px); color: var(--primary-text-color); }
-.paint-unchanged { background: var(--card-background-color); color: var(--secondary-text-color); box-shadow: inset 0 0 0 1px var(--secondary-text-color); }
-.paint-scene { background: color-mix(in srgb, var(--primary-color) 30%, transparent); color: var(--primary-text-color); }
+.paint-off { background: repeating-linear-gradient(135deg, var(--secondary-background-color) 0 5px, var(--divider-color) 5px 10px); color: var(--primary-text-color); }
+.paint-unchanged { background: var(--card-background-color); color: var(--secondary-text-color); box-shadow: none; border: 1.5px dashed color-mix(in srgb, var(--secondary-text-color) 70%, transparent); }
+.paint-scene { background: color-mix(in srgb, var(--primary-color) 30%, var(--card-background-color)); color: var(--primary-text-color); }
 .grip { position: absolute; top: 0; bottom: 0; width: 10px; cursor: ew-resize; }
 .grip.l { left: 0; }
 .grip.r { right: 0; }
 .handle { position: absolute; top: 0; bottom: 0; width: ${HANDLE}px; display: flex; align-items: center; cursor: ew-resize; touch-action: none; user-select: none; z-index: 3; --mdc-icon-size: 18px; }
-.handle.start { justify-content: flex-end; }
-.handle ha-icon { display: flex; align-items: center; height: 34px; border-radius: 6px; background: var(--primary-color); color: var(--text-primary-color, #fff); }
-.bubble { position: fixed; z-index: 50; background: var(--primary-text-color); color: var(--card-background-color); padding: 4px 8px; border-radius: 6px; font-size: 12px;
-  pointer-events: none; transform: translate(-50%, -140%); white-space: nowrap; }
-.flows .axis-all { position: relative; height: 18px; }
-.flows .axis-all span { position: absolute; font-size: 11px; color: var(--secondary-text-color); }
-.flow { display: grid; grid-template-columns: 170px minmax(0, 1fr); align-items: stretch; width: 100%; padding: 0; min-height: 48px; border: 0; border-top: 1px solid var(--divider-color); border-radius: 0; text-align: left; }
-.flow.sel { background: color-mix(in srgb, var(--primary-color) 14%, transparent); }
-.flow-name { padding: 4px 8px; line-height: 1.3; font-weight: 500; font-size: 13px; overflow-wrap: break-word; hyphens: auto; min-width: 0; }
-.flow-name .muted { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-weight: 400; font-size: 11px; --mdc-icon-size: 14px; }
-.flow-axis { display: grid; grid-template-columns: 170px minmax(0, 1fr); }
-.dot { color: var(--primary-color); }
-.mini { position: relative; overflow: hidden; min-height: 48px; }
-.mini div { position: absolute; border-radius: 2px; }
-.mini.off div { opacity: .35; }
-.now { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--error-color); }
-.inline { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.handle.start { justify-content: flex-end; padding-right: 4px; }
+.handle.end { padding-left: 4px; }
+.handle ha-icon { display: flex; align-items: center; height: 32px; border-radius: 6px; background: var(--primary-color); color: var(--text-primary-color, #fff); box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+.bubble { position: fixed; z-index: 50; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; pointer-events: none;
+  background: var(--primary-text-color); color: var(--card-background-color); box-shadow: 0 2px 8px rgba(0, 0, 0, .3); transform: translate(-50%, -150%); white-space: nowrap; }
+.timeline-hint { margin-top: 10px; }
+.empty-rows { padding: 16px 12px; }
+.inline { display: flex; gap: 8px; flex-wrap: wrap; }
 .inline select { flex: 1; min-width: 140px; width: auto; }
-.inline select.type { flex: 0 0 110px; min-width: 0; }
-.days { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 12px; }
-.days button { font-size: 12px; padding: 4px 10px; }
-.days button[aria-pressed=true] { background: var(--primary-color); border-color: var(--primary-color); color: var(--text-primary-color, #fff); }
-.where { display: block; font-size: 11px; color: var(--secondary-text-color); }
-.chips { display: flex; gap: 6px; flex-wrap: wrap; }
-.chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 3px 4px 3px 10px; border-radius: 8px;
-  background: color-mix(in srgb, var(--primary-color) 18%, transparent); }
-.chip button { border: 0; padding: 0 6px; min-height: 22px; line-height: 1; font-size: 15px; }
-.hint { font-size: 12px; color: var(--secondary-text-color); margin: 8px 0 0; }
-.field-icon { display: inline-flex; align-items: center; gap: 4px; --mdc-icon-size: 15px; }
-.detail { margin-top: 12px; padding-top: 4px; border-top: 1px solid var(--divider-color); }
-details.legend { margin-top: 12px; font-size: 13px; }
-details.legend summary { cursor: pointer; color: var(--secondary-text-color); font-size: 12px; font-weight: 500; }
-.legend-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px 16px; margin-top: 8px; --mdc-icon-size: 18px; }
-.legend-grid h3 { grid-column: 1 / -1; font-size: 12px; font-weight: 500; color: var(--secondary-text-color); margin: 8px 0 0; }
+.inline select.type { flex: 0 0 120px; min-width: 0; }
+
+/* Selected row and time window */
+.detail { margin-top: 16px; padding: var(--lp-pad); border-radius: var(--lp-radius); background: var(--lp-panel); }
+.placeholder { display: flex; align-items: center; gap: 10px; color: var(--secondary-text-color); font-size: 13px; --mdc-icon-size: 20px; }
+.detail ha-selector + .placeholder, .detail .sub + .hint + .placeholder { margin-top: 16px; }
+.detail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 24px 0 12px; }
+.detail-head h4 { font-size: 14px; font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
+.detail-head:first-child { margin-top: 0; }
+.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px 24px; }
+.group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-content: start; }
+.look-title { margin-top: 24px; }
+.look { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.look-body { align-self: stretch; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.look-side { flex: 1 1 260px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.swatches button { width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15); transition: box-shadow .15s; }
+.swatches button[aria-pressed=true] { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15), 0 0 0 2px var(--lp-panel), 0 0 0 4px var(--primary-text-color); }
+.wheel { position: relative; flex: none; width: min(100%, 200px); aspect-ratio: 1; border-radius: 50%; cursor: crosshair; touch-action: none;
+  background: radial-gradient(closest-side, #fff, transparent), conic-gradient(from 90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .1); }
+.wheel:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 3px; }
+.wheel i { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 3px solid #fff; border-radius: 50%; pointer-events: none; box-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
+.temp-track input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(to right, rgb(255, 170, 90), rgb(215, 228, 255)); }
+.temp-track input[type=range]::-moz-range-track { height: 8px; border-radius: 4px; background: linear-gradient(to right, rgb(255, 170, 90), rgb(215, 228, 255)); }
+.temp-track input[type=range]::-webkit-slider-thumb { margin-top: -5px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+.temp-track input[type=range]::-moz-range-thumb { background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+
+/* Summary, help and actions */
+.summary { padding: 14px var(--lp-pad); border-radius: var(--lp-radius); background: var(--lp-panel); line-height: 1.6; }
+.summary ul { margin: 6px 0; padding-left: 20px; }
+.summary li + li { margin-top: 2px; }
+.summary > div { margin-top: 6px; }
+details.help { margin-top: 16px; }
+details.help summary { display: inline-flex; align-items: center; gap: 6px; list-style: none; cursor: pointer; border-radius: 4px;
+  font-size: 13px; font-weight: 500; color: var(--secondary-text-color); --mdc-icon-size: 18px; }
+details.help summary::-webkit-details-marker { display: none; }
+details.help summary:hover { color: var(--primary-text-color); }
+details.help summary ha-icon { transition: transform .15s; }
+details.help[open] summary ha-icon { transform: rotate(180deg); }
+.help-body { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; max-width: 720px; }
+.legend-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px 16px; font-size: 13px; --mdc-icon-size: 18px; }
+.legend-grid h4 { grid-column: 1 / -1; margin-top: 10px; font-size: 12px; font-weight: 500; color: var(--secondary-text-color); }
 .legend-grid div { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.look { display: flex; flex-direction: column; gap: 10px; }
-.modes { display: inline-flex; flex-wrap: wrap; gap: 4px; }
-.modes button { font-size: 12px; padding: 4px 10px; }
-.modes button[aria-pressed=true] { background: var(--primary-color); border-color: var(--primary-color); color: var(--text-primary-color, #fff); }
-.swatches { display: flex; flex-wrap: wrap; gap: 6px; }
-.wheel { position: relative; width: min(100%, 240px); aspect-ratio: 1; border-radius: 50%; cursor: crosshair; touch-action: none;
-  background: radial-gradient(closest-side, #fff, transparent), conic-gradient(from 90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
-.wheel:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
-.wheel i { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; box-sizing: border-box; border: 3px solid #fff; border-radius: 50%; pointer-events: none; box-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
-.swatches button { width: 28px; height: 28px; min-height: 0; padding: 0; border-radius: 50%; }
-.summary { font-size: 14px; line-height: 1.6; margin: 0; }
-.summary ul { margin: 4px 0; padding-left: 18px; }
-.plain { border-top: 1px solid var(--divider-color); margin-top: 18px; }
-.actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
-.actions .status { margin-right: auto; }
-.error { color: var(--error-color); font-size: 13px; margin: 6px 0 0; }
-.sim-head { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
-.sim-head .days { margin: 4px 0 0; }
+.legend-grid ha-icon { color: var(--secondary-text-color); }
+.actions { position: sticky; bottom: 0; z-index: 6; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin: 20px calc(-1 * var(--lp-pad)) calc(-1 * var(--lp-pad)); padding: 12px var(--lp-pad);
+  background: var(--card-background-color); border-top: 1px solid var(--divider-color); border-radius: 0 0 var(--lp-radius) var(--lp-radius); }
+.status { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; font-size: 13px; color: var(--secondary-text-color); }
+.status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--success-color, #43a047); }
+.status.dirty::before { background: var(--warning-color, #ffa600); }
+
+/* Simulation */
+.sim-head { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
 .sim-time { display: flex; align-items: flex-end; gap: 8px; }
-.sim-time input { width: 110px; }
-input.sim-slider { -webkit-appearance: none; appearance: none; display: block; height: 32px; margin: 8px 0 0; padding: 0; background: transparent; --pos: 0%; }
-input.sim-slider::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--primary-color) var(--pos), var(--divider-color) var(--pos)); }
-input.sim-slider::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--primary-color) var(--pos), var(--divider-color) var(--pos)); }
-input.sim-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%; background: var(--primary-color); }
-input.sim-slider::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--primary-color); }
-.sim-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; margin-top: 8px; }
-.sim-tile { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 8px 12px; border: 1px solid var(--divider-color); border-radius: var(--ha-card-border-radius, 12px); }
-.sim-badge { flex: none; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; color: var(--tint); background: color-mix(in srgb, var(--tint) 20%, transparent); --mdc-icon-size: 20px; }
-.sim-text { min-width: 0; font-size: 14px; font-weight: 500; line-height: 1.3; }
+.sim-time input { width: 120px; }
+.sim-slider { margin-top: 20px; }
+.sim-ticks { display: flex; justify-content: space-between; padding: 0 2px; font-size: 11px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
+.sim-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; margin-top: 16px; }
+.sim-tile { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 12px; border: 1px solid var(--divider-color); border-radius: var(--lp-radius); }
+.sim-badge { flex: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%;
+  color: var(--tint); background: color-mix(in srgb, var(--tint) 20%, transparent); --mdc-icon-size: 22px; }
+.sim-text { min-width: 0; font-size: 14px; font-weight: 500; line-height: 1.35; }
 .sim-text > * { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .sim-text small { font-size: 12px; font-weight: 400; color: var(--secondary-text-color); }
-.empty { text-align: center; padding: 32px 16px; }
-.empty h2 { font-size: 18px; font-weight: 500; margin: 0 0 8px; }
-.empty p { color: var(--secondary-text-color); margin: 0 auto 16px; max-width: 420px; }
+.sim-note { margin-top: 12px; }
+
+/* Empty page */
+.empty { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 40px 16px; }
+.empty .art { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; margin-bottom: 8px; border-radius: 50%;
+  background: var(--lp-tint); color: var(--primary-color); --mdc-icon-size: 32px; }
+.empty h2 { font-size: 18px; font-weight: 500; }
+.empty p { color: var(--secondary-text-color); max-width: 440px; margin-bottom: 12px; }
+
 @media (pointer: coarse) {
   .grip { display: none; }
   .track { height: 56px; }
 }
 @media (max-width: 600px) {
-  main { padding: 8px; }
+  :host { --lp-pad: 12px; --lp-name-col: 128px; }
+  main { padding: 8px 8px 24px; gap: 8px; }
   .lines { min-width: 640px; }
-  .line, .flow, .flow-axis { grid-template-columns: 124px minmax(0, 1fr); }
-  .line-name:not(.sel) button { display: none; }
+  .flow-axis, .flow { grid-template-columns: 136px minmax(0, 1fr); }
+  .line-name { padding-left: 8px; gap: 8px; }
+  .line-name:not(.sel) .icon-btn { display: none; }
+  .manual-body { margin-left: 0; }
+  .btn.collapse { padding: 0 10px; }
+  .btn.collapse:not(.armed) span { display: none; }
+  .groups { grid-template-columns: minmax(0, 1fr); }
+  .look-body { justify-content: center; }
 }
 `;
 
@@ -664,6 +808,28 @@ function cleanTarget(value) {
 
 function icon(name, title) {
   return h("ha-icon", title ? { icon: name, title } : { icon: name });
+}
+
+// The label sits in its own span, so that it can change without losing the icon.
+function button(label, props = {}, iconName = null) {
+  const { class: extra = "", ...rest } = props;
+  return h("button", { type: "button", class: `btn ${extra}`.trim(), ...rest }, iconName ? icon(iconName) : null, h("span", {}, label));
+}
+
+function setLabel(element, text) {
+  element.querySelector(":scope > span").textContent = text;
+}
+
+// Fills a range input's track up to its value.
+function rangeFill(input) {
+  const min = Number(input.min || 0);
+  const max = Number(input.max || 100);
+  input.style.setProperty("--pos", `${((Number(input.value) - min) / (max - min)) * 100}%`);
+}
+
+function sameLook(look, preset) {
+  if (look.mode !== preset.mode) return false;
+  return preset.mode === "white" ? look.kelvin === preset.kelvin : preset.rgb.every((v, i) => v === look.rgb[i]);
 }
 
 function mod(value, base = DAY) {
@@ -923,56 +1089,59 @@ class LightPlannerPanel extends HTMLElement {
     this._menu = h(
       "button",
       {
-        "aria-label": "Menu",
+        type: "button",
+        class: "icon-btn",
+        "aria-label": this._t("menu"),
+        title: this._t("menu"),
         hidden: !this._narrow,
         onclick: () => this.dispatchEvent(new Event("hass-toggle-menu", { bubbles: true, composed: true })),
       },
-      "☰"
+      icon("mdi:menu")
     );
-    this._flowsEl = h("div");
+    this._flowsEl = h("div", { class: "flow-list" });
     this._showingEl = h("span", { class: "muted" });
     this._editorEl = h("div");
     this._previewEl = h("div", { class: "card" });
-    this._pageError = h("p", { class: "error" });
+    this._pageError = h("p", { class: "error", role: "alert" });
+    this._flowsCard = h("div", { class: "card flows", hidden: true });
     root.replaceChildren(
       h("style", {}, STYLE),
-      h("header", {}, this._menu, this._t("title")),
+      h("header", {}, this._menu, h("h1", {}, this._t("title"))),
       h(
         "main",
         {},
         this._pageError,
-        h(
-          "div",
-          { class: "card flows" },
-          h(
-            "div",
-            { class: "head" },
-            h("div", {}, h("div", {}, this._t("flows")), this._showingEl),
-            h("button", { class: "primary", onclick: () => this._addFlow() }, `+ ${this._t("new_flow")}`)
-          ),
-          h(
-            "div",
-            { class: "flow-axis" },
-            h("div"),
-            h(
-              "div",
-              { class: "axis-all" },
-              [0, 6, 12, 18, 24].map((hour) =>
-                h(
-                  "span",
-                  {
-                    style: `left:${(hour / 24) * 100}%;transform:translateX(${hour === 24 ? "-100%" : hour === 0 ? "0" : "-50%"})`,
-                  },
-                  String(hour)
-                )
-              )
-            )
-          ),
-          this._flowsEl
-        ),
+        this._flowsCard,
         this._editorEl,
         this._previewEl
       )
+    );
+    this._flowsCard.append(
+      h(
+        "div",
+        { class: "head" },
+        h("div", {}, h("h2", {}, this._t("flows")), this._showingEl),
+        button(this._t("new_flow"), { class: "primary", onclick: () => this._addFlow() }, "mdi:plus")
+      ),
+      h(
+        "div",
+        { class: "flow-axis", "aria-hidden": "true" },
+        h("div"),
+        h(
+          "div",
+          { class: "axis-all" },
+          [0, 6, 12, 18, 24].map((hour) =>
+            h(
+              "span",
+              {
+                style: `left:${(hour / 24) * 100}%;transform:translateX(${hour === 24 ? "-100%" : hour === 0 ? "0" : "-50%"})`,
+              },
+              String(hour).padStart(2, "0")
+            )
+          )
+        )
+      ),
+      this._flowsEl
     );
     this._buildPreviewControls();
     try {
@@ -1131,8 +1300,8 @@ class LightPlannerPanel extends HTMLElement {
     this._error("");
     try {
       await this._hass.callWS({ type: "light_planner/apply_now", flow: this._current });
-      button.textContent = this._t("applied");
-      setTimeout(() => (button.textContent = this._t("apply_now")), 1500);
+      setLabel(button, this._t("applied"));
+      setTimeout(() => setLabel(button, this._t("apply_now")), 1500);
     } catch (err) {
       this._error(err.message);
     }
@@ -1141,10 +1310,12 @@ class LightPlannerPanel extends HTMLElement {
   async _delete(button) {
     if (!button.dataset.armed) {
       button.dataset.armed = "1";
-      button.textContent = this._t("delete_confirm");
+      button.classList.add("armed");
+      setLabel(button, this._t("delete_confirm"));
       setTimeout(() => {
         delete button.dataset.armed;
-        button.textContent = this._t("delete");
+        button.classList.remove("armed");
+        setLabel(button, this._t("delete"));
       }, 4000);
       return;
     }
@@ -1285,20 +1456,30 @@ class LightPlannerPanel extends HTMLElement {
 
   _renderFlows() {
     this._showingEl.textContent = this._t("showing", { day: this._dayNames[this._pvDay] });
+    // Without flows the empty state below offers the same button, so the list stays away.
+    this._flowsCard.hidden = !this._flows.length;
     const today = (new Date().getDay() + 6) % 7;
     const now = new Date();
     const nowHours = now.getHours() + now.getMinutes() / 60;
+    const sun = this._preview?.sun;
+    const nights =
+      typeof sun?.sunset === "number" && typeof sun?.sunrise === "number"
+        ? [
+            [sun.sunset, 24],
+            [0, sun.sunrise],
+          ]
+        : [];
     this._flowsEl.replaceChildren(
       ...this._flows.map((flow) => {
         const details = this._preview?.flows?.[flow.id];
-        const height = 40 / Math.max(1, flow.rows.length);
+        const height = 36 / Math.max(1, flow.rows.length);
         const marks = flow.rows.flatMap((row, index) =>
           row.bars.flatMap((bar) =>
             (details?.bars?.[bar.id] ?? []).map(([from, to]) => {
               const [paint, style] = this._paint(row, bar);
               return h("div", {
-                class: paint,
-                style: `${style}left:${(from / 24) * 100}%;width:${((to - from) / 24) * 100}%;top:${4 + index * height}px;height:${Math.max(3, height - 1)}px`,
+                class: `mark ${paint}`.trim(),
+                style: `${style}left:${(from / 24) * 100}%;width:${((to - from) / 24) * 100}%;top:${4 + index * height}px;height:${Math.max(3, height - 2)}px`,
               });
             })
           )
@@ -1307,29 +1488,36 @@ class LightPlannerPanel extends HTMLElement {
         return h(
           "button",
           {
-            class: `flow${flow.id === this._selected ? " sel" : ""}`,
+            type: "button",
+            class: `flow${flow.id === this._selected ? " sel" : ""}${flow.enabled ? "" : " off"}`,
             "aria-expanded": String(flow.id === this._selected),
             onclick: () => this._select(flow.id),
           },
           h(
             "div",
             { class: "flow-name" },
-            flow.name.trim() || this._t("unnamed"),
-            this._isDirty(flow) ? h("span", { class: "dot", title: this._t("unsaved") }, " ●") : null,
             h(
-              "span",
-              { class: "muted" },
+              "div",
+              { class: "flow-title" },
+              h("span", {}, flow.name.trim() || this._t("unnamed")),
+              this._isDirty(flow) ? h("span", { class: "dot", title: this._t("unsaved"), role: "img", "aria-label": this._t("unsaved") }) : null,
+              flow.enabled ? null : h("span", { class: "badge" }, this._t("disabled"))
+            ),
+            h(
+              "div",
+              { class: "flow-meta" },
               icon(ICONS.condition[flow.condition], conditionText),
               flow.condition === "nobody_home"
                 ? null
                 : icon(ICONS.on_arrival[flow.on_arrival], `${this._t("on_arrival")}: ${this._t(`on_arrival.${flow.on_arrival}`)}`),
               flow.respect_manual ? icon(ICONS.respect_manual, this._t("respect_manual")) : null,
-              `${this._plural("row", flow.rows.length)} · ${this._daysText(flow.days)}`
+              h("span", {}, `${this._plural("row", flow.rows.length)} · ${this._daysText(flow.days)}`)
             )
           ),
           h(
             "div",
             { class: `mini${flow.enabled ? "" : " off"}` },
+            nights.map(([from, to]) => h("i", { style: `left:${(from / 24) * 100}%;width:${((to - from) / 24) * 100}%` })),
             marks,
             this._pvDay === today ? h("div", { class: "now", style: `left:${(nowHours / 24) * 100}%` }) : null
           )
@@ -1371,9 +1559,10 @@ class LightPlannerPanel extends HTMLElement {
       h(
         "div",
         { class: "card empty" },
+        h("div", { class: "art" }, icon("mdi:chart-gantt")),
         h("h2", {}, this._t("empty_title")),
         h("p", {}, this._t("empty_body")),
-        h("button", { class: "primary", onclick: () => this._addFlow() }, `+ ${this._t("new_flow")}`)
+        button(this._t("new_flow"), { class: "primary", onclick: () => this._addFlow() }, "mdi:plus")
       )
     );
   }
@@ -1381,8 +1570,11 @@ class LightPlannerPanel extends HTMLElement {
   _flowHead(flow) {
     const name = h("input", {
       type: "text",
+      class: "title-input",
       value: flow.name,
       placeholder: this._t("name_placeholder"),
+      "aria-label": this._t("name"),
+      title: this._t("name"),
       oninput: (e) => {
         flow.name = e.target.value;
         this._renderFlows();
@@ -1391,32 +1583,35 @@ class LightPlannerPanel extends HTMLElement {
     });
     const enabled = h("input", {
       type: "checkbox",
+      class: "switch",
+      role: "switch",
       checked: flow.enabled,
       onchange: (e) => {
         flow.enabled = e.target.checked;
         this._changed();
       },
     });
-    return h(
-      "div",
-      { class: "head" },
-      h("label", { class: "fld", style: "flex:1;min-width:200px" }, this._t("name"), name),
-      h("label", { class: "check" }, enabled, this._t("enabled"))
-    );
+    return h("div", { class: "flow-head" }, name, h("label", { class: "check" }, this._t("enabled"), enabled));
   }
 
   _flowActions() {
+    const deleteLabel = this._t("delete");
+    const duplicateLabel = this._t("duplicate");
     return h(
       "div",
       { class: "actions" },
       this._statusEl,
-      h("button", { class: "danger", onclick: (e) => this._delete(e.currentTarget) }, this._t("delete")),
-      h("button", { title: this._t("duplicate_title"), onclick: () => this._duplicate() }, this._t("duplicate")),
-      h(
-        "button",
-        { title: this._t("apply_now_title"), onclick: (e) => this._applyNow(e.currentTarget) },
-        this._t("apply_now")
+      button(
+        deleteLabel,
+        { class: "text danger collapse", title: deleteLabel, onclick: (e) => this._delete(e.currentTarget) },
+        "mdi:delete-outline"
       ),
+      button(
+        duplicateLabel,
+        { class: "text collapse", title: this._t("duplicate_title"), "aria-label": duplicateLabel, onclick: () => this._duplicate() },
+        "mdi:content-copy"
+      ),
+      button(this._t("apply_now"), { title: this._t("apply_now_title"), onclick: (e) => this._applyNow(e.currentTarget) }, "mdi:play"),
       this._discardBtn,
       this._saveBtn
     );
@@ -1428,16 +1623,17 @@ class LightPlannerPanel extends HTMLElement {
       this._renderNoFlow();
       return;
     }
-    this._daysEl = h("div", { class: "days" });
-    this._behaviorEl = h("div", { class: "grid" });
-    this._manualEl = h("div", {});
+    this._daysEl = h("div", { class: "seg", role: "group", "aria-label": this._t("days") });
+    this._behaviorEl = h("div", { class: "behavior" });
+    this._manualEl = h("div", { class: "manual" });
     this._linesEl = h("div", { class: "lines" });
+    this._timelineHintEl = h("p", { class: "hint timeline-hint" }, this._t(isTouch() ? "timeline_hint_touch" : "timeline_hint"));
     this._detailEl = h("div", { class: "detail" });
     this._summaryEl = h("div", { class: "summary" });
-    this._errorEl = h("p", { class: "error" });
-    this._statusEl = h("span", { class: "muted status" });
-    this._saveBtn = h("button", { class: "primary", onclick: () => this._save() }, this._t("save"));
-    this._discardBtn = h("button", { onclick: () => this._discard() }, this._t("discard"));
+    this._errorEl = h("p", { class: "error", role: "alert" });
+    this._statusEl = h("span", { class: "status", role: "status" });
+    this._saveBtn = button(this._t("save"), { class: "primary", onclick: () => this._save() });
+    this._discardBtn = button(this._t("discard"), { class: "text", onclick: () => this._discard() });
 
     this._targetType = "light";
     this._targetTypeEl = this._select_(null, "light", this._options_("type", ["light", "area", "label", "scene"]), (value) => {
@@ -1452,17 +1648,21 @@ class LightPlannerPanel extends HTMLElement {
         "div",
         { class: "card" },
         this._flowHead(flow),
-        this._behaviorEl,
-        this._daysEl,
+        h(
+          "div",
+          { class: "settings" },
+          h("div", { class: "fld days-fld" }, h("span", {}, this._t("days")), this._daysEl),
+          this._behaviorEl
+        ),
         this._manualEl,
-        h("div", { class: "sec" }, this._t("timeline")),
-        h("p", { class: "hint", style: "margin:0 0 8px" }, this._t(isTouch() ? "timeline_hint_touch" : "timeline_hint")),
-        h("div", { class: "scroll" }, this._linesEl),
+        h("h3", { class: "sec" }, this._t("timeline")),
+        h("div", { class: "frame" }, h("div", { class: "scroll" }, this._linesEl)),
+        this._timelineHintEl,
         this._addRowArea(),
-        h("p", { class: "hint" }, this._t("own_row_hint")),
         this._detailEl,
-        h("div", { class: "plain" }, h("div", { class: "sec" }, this._t("plain_words")), this._summaryEl),
-        this._legend(),
+        h("h3", { class: "sec" }, this._t("plain_words")),
+        this._summaryEl,
+        this._help(),
         this._errorEl,
         this._flowActions()
       )
@@ -1481,6 +1681,8 @@ class LightPlannerPanel extends HTMLElement {
     if (!flow || !this._manualEl) return;
     const toggle = h("input", {
       type: "checkbox",
+      class: "switch",
+      role: "switch",
       checked: flow.respect_manual,
       onchange: (e) => {
         flow.respect_manual = e.target.checked;
@@ -1489,19 +1691,15 @@ class LightPlannerPanel extends HTMLElement {
       },
     });
     const children = [
-      h(
-        "label",
-        { class: "check", style: "margin-top:12px" },
-        toggle,
-        this._fieldLabel(ICONS.respect_manual, this._t("respect_manual"))
-      ),
+      h("label", { class: "check" }, toggle, this._fieldLabel(ICONS.respect_manual, this._t("respect_manual"))),
     ];
     if (flow.respect_manual) {
-      children.push(
+      const body = [];
+      body.push(
         h("p", { class: "hint" }, this._t("manual_hint")),
         h(
           "label",
-          { class: "fld", style: "margin-top:8px;max-width:320px" },
+          { class: "inline-num" },
           this._t("manual_hours"),
           h("input", {
             type: "number",
@@ -1520,30 +1718,37 @@ class LightPlannerPanel extends HTMLElement {
       const lights = this._preview?.flows?.[flow.id]?.manual ?? [];
       if (lights.length) {
         const format = new Intl.DateTimeFormat(this._locale, { hour: "2-digit", minute: "2-digit" });
-        children.push(
-          h("div", { class: "sec" }, this._t("manual_now")),
+        body.push(
           h(
             "div",
-            { class: "chips" },
-            lights.map((light) =>
-              h(
-                "span",
-                { class: "chip" },
-                this._t("manual_since", { name: this._entityLabel(light.id), time: format.format(new Date(light.at)) }),
+            {},
+            h("div", { class: "sub" }, this._t("manual_now")),
+            h(
+              "div",
+              { class: "chips" },
+              lights.map((light) =>
                 h(
-                  "button",
-                  {
-                    "aria-label": this._t("manual_clear", { name: this._entityLabel(light.id) }),
-                    title: this._t("manual_clear", { name: this._entityLabel(light.id) }),
-                    onclick: () => this._clearManual(light.id),
-                  },
-                  "×"
+                  "span",
+                  { class: "chip" },
+                  this._t("manual_since", { name: this._entityLabel(light.id), time: format.format(new Date(light.at)) }),
+                  h(
+                    "button",
+                    {
+                      type: "button",
+                      class: "icon-btn small",
+                      "aria-label": this._t("manual_clear", { name: this._entityLabel(light.id) }),
+                      title: this._t("manual_clear", { name: this._entityLabel(light.id) }),
+                      onclick: () => this._clearManual(light.id),
+                    },
+                    icon("mdi:close")
+                  )
                 )
               )
             )
           )
         );
       }
+      children.push(h("div", { class: "manual-body" }, body));
     }
     this._manualEl.replaceChildren(...children);
   }
@@ -1558,13 +1763,21 @@ class LightPlannerPanel extends HTMLElement {
     }
   }
 
-  _legend() {
+  // How to drag, how rows combine and what the icons mean, out of the way until asked for.
+  _help() {
     const item = (name, text) => h("div", {}, icon(name), h("span", {}, text));
-    const group = (title, items) => [h("h3", {}, title), ...items];
+    const group = (title, items) => [h("h4", {}, title), ...items];
     return h(
       "details",
-      { class: "legend" },
-      h("summary", {}, this._t("icons")),
+      { class: "help" },
+      h("summary", {}, this._t("help"), icon("mdi:chevron-down")),
+      h(
+        "div",
+        { class: "help-body" },
+        h("p", { class: "hint" }, this._t(isTouch() ? "timeline_hint_touch" : "timeline_hint")),
+        h("p", { class: "hint" }, this._t("own_row_hint"))
+      ),
+      h("div", { class: "sub", style: "margin-top:16px" }, this._t("icons")),
       h(
         "div",
         { class: "legend-grid" },
@@ -1594,6 +1807,7 @@ class LightPlannerPanel extends HTMLElement {
     const dirty = this._isDirty(flow);
     const known = Boolean(this._saved[flow.id]);
     this._statusEl.textContent = dirty ? this._t("unsaved") : this._t("saved");
+    this._statusEl.classList.toggle("dirty", dirty);
     this._discardBtn.hidden = !dirty || !known;
     this._saveBtn.hidden = !dirty;
   }
@@ -1614,7 +1828,7 @@ class LightPlannerPanel extends HTMLElement {
       return h(
         "div",
         { class: "add-row" },
-        h("div", { class: "sec" }, this._t("add_row")),
+        h("div", { class: "sub" }, this._t("add_row")),
         this._targetPicker(undefined, (target, picker) => {
           picker.value = undefined;
           if (!this._targetItems(target).length) return;
@@ -1630,10 +1844,15 @@ class LightPlannerPanel extends HTMLElement {
     customElements.whenDefined("ha-selector").then(() => this._renderEditor());
     return h(
       "div",
-      { class: "inline" },
-      this._targetTypeEl,
-      this._targetChoiceEl,
-      h("button", { onclick: () => this._addRow() }, `+ ${this._t("add_row")}`)
+      { class: "add-row" },
+      h("div", { class: "sub" }, this._t("add_row")),
+      h(
+        "div",
+        { class: "inline" },
+        this._targetTypeEl,
+        this._targetChoiceEl,
+        button(this._t("add_row"), { onclick: () => this._addRow() }, "mdi:plus")
+      )
     );
   }
 
@@ -1684,6 +1903,7 @@ class LightPlannerPanel extends HTMLElement {
         h(
           "button",
           {
+            type: "button",
             "aria-pressed": String(flow.days.includes(index)),
             onclick: () => {
               flow.days = flow.days.includes(index)
@@ -1750,6 +1970,11 @@ class LightPlannerPanel extends HTMLElement {
     const percent = (minutes) => (this._relative(minutes, this._axis) / DAY) * 100;
     const sunLines = () =>
       ["sunset", "sunrise"].map((kind) => h("i", { class: "sunline", style: `left:${percent(this._sunMinutes(kind))}%` }));
+    // Shades the time between sunset and sunrise, in two pieces when it crosses the axis edge.
+    const dusk = percent(this._sunMinutes("sunset"));
+    const dawn = percent(this._sunMinutes("sunrise"));
+    const nightSpans = dusk < dawn ? [[dusk, dawn]] : [[dusk, 100], [0, dawn]];
+    const night = () => nightSpans.map(([from, to]) => h("i", { class: "night", style: `left:${from}%;width:${to - from}%` }));
     const ticks = [...Array(12).keys()].map((index) =>
       h(
         "span",
@@ -1788,15 +2013,16 @@ class LightPlannerPanel extends HTMLElement {
       });
       const sim = h("i", { class: "simline" });
       this._simEls.push(sim);
-      track.append(...sunLines(), sim);
+      track.append(...night(), ...sunLines(), sim);
       for (const bar of row.bars) this._buildBar(track, row, bar);
+      const selected = this._selectedRow === row.id;
       return h(
         "div",
-        { class: "line" },
+        { class: `line${selected ? " sel" : ""}` },
         h(
           "div",
           {
-            class: `line-name${this._selectedRow === row.id ? " sel" : ""}`,
+            class: `line-name${selected ? " sel" : ""}`,
             title: members.map((m) => this._entityLabel(m.id)).join(", "),
             onclick: () => {
               this._selectedRow = row.id;
@@ -1810,6 +2036,8 @@ class LightPlannerPanel extends HTMLElement {
           h(
             "button",
             {
+              type: "button",
+              class: "icon-btn small",
               "aria-label": this._t("remove", { name }),
               title: this._t("remove", { name }),
               onclick: (e) => {
@@ -1817,15 +2045,17 @@ class LightPlannerPanel extends HTMLElement {
                 this._removeRow(row);
               },
             },
-            "×"
+            icon("mdi:close")
           )
         ),
         track
       );
     });
     this._linesEl.replaceChildren(
-      ...(lines.length ? [axis, ...lines] : [axis, h("p", { class: "muted", style: "padding:8px 2px" }, this._t("no_rows"))])
+      ...(lines.length ? [axis, ...lines] : [axis, h("p", { class: "hint empty-rows" }, this._t("no_rows"))])
     );
+    // The drag hint only until the first time window exists; after that it lives under help.
+    this._timelineHintEl.hidden = !flow.rows.length || flow.rows.some((row) => row.bars.length);
     this._syncSimulation();
     // Without preventScroll every preview update would pull the page back up to the bar.
     if (focused) this._barEls.get(focused)?.main.focus({ preventScroll: true });
@@ -2084,14 +2314,16 @@ class LightPlannerPanel extends HTMLElement {
     if (!this._detailEl) return;
     const found = this._selectedBar ? this._findBar(this._selectedBar) : null;
     const row = found?.row ?? this._current?.rows.find((r) => r.id === this._selectedRow);
+    const placeholder = () =>
+      h("p", { class: "placeholder" }, icon(isTouch() ? "mdi:gesture-tap" : "mdi:cursor-default-click-outline"), this._t("select_bar"));
     if (!row) {
-      this._detailEl.replaceChildren(h("p", { class: "hint" }, this._t("select_bar")));
+      this._detailEl.replaceChildren(placeholder());
       return;
     }
     this._selectedRow = row.id;
     const rowSection = this._rowSection(row);
     if (!found) {
-      this._detailEl.replaceChildren(...rowSection, h("p", { class: "hint" }, this._t("select_bar")));
+      this._detailEl.replaceChildren(...rowSection, placeholder());
       return;
     }
     const { bar } = found;
@@ -2102,38 +2334,37 @@ class LightPlannerPanel extends HTMLElement {
     };
     this._detailEl.replaceChildren(
       ...rowSection,
-      h("div", { class: "sec" }, this._t("selected", { who: this._targetText(row) })),
       h(
         "div",
-        { class: "grid" },
-        this._startFields(bar, redraw),
-        this._endFields(bar, redraw),
-        this._actionFields(bar, scene, redraw)
-      ),
-      ...(scene
-        ? [h("p", { class: "hint" }, this._t("scene_activates"))]
-        : [h("div", { class: "sec" }, this._t("look")), this._lookEditor(bar)]),
-      h(
-        "div",
-        { class: "inline" },
-        h(
-          "button",
+        { class: "detail-head" },
+        h("h4", {}, this._t("selected", { who: this._targetText(row) })),
+        button(
+          this._t("remove_bar"),
           {
-            class: "danger",
+            class: "text danger",
             onclick: () => {
               row.bars.splice(row.bars.indexOf(bar), 1);
               this._selectedBar = null;
               redraw();
             },
           },
-          this._t("remove_bar")
+          "mdi:delete-outline"
         )
-      )
+      ),
+      h(
+        "div",
+        { class: "groups" },
+        h("div", { class: "group" }, this._startFields(bar, redraw), this._atStartField(bar, scene, redraw)),
+        h("div", { class: "group" }, this._endFields(bar, redraw), this._atEndField(bar, redraw))
+      ),
+      ...(scene
+        ? [h("p", { class: "hint", style: "margin-top:16px" }, this._t("scene_activates"))]
+        : [h("div", { class: "sub look-title" }, this._t("look")), this._lookEditor(bar)])
     );
   }
 
   _rowSection(row) {
-    const title = h("div", { class: "sec" }, this._t("row_section"));
+    const title = h("div", { class: "sub" }, this._t("row_section"));
     if (!customElements.get("ha-selector")) return [title, h("p", { class: "hint" }, this._targetText(row))];
     return [
       title,
@@ -2246,34 +2477,30 @@ class LightPlannerPanel extends HTMLElement {
     ];
   }
 
-  _actionFields(bar, scene, redraw) {
-    const fields = [];
-    const set = (key) => (value) => {
-      bar[key] = value;
-      redraw();
-    };
-    const lookDecides = bar.look.mode !== "off" && bar.look.mode !== "unchanged";
-    if (!scene && lookDecides) {
-      fields.push(
-        this._select_(
-          this._fieldLabel(ICONS.at_start[bar.at_start], this._t("at_start")),
-          bar.at_start,
-          this._options_("at_start", ["turn_on", "adjust"]),
-          set("at_start")
-        )
-      );
-    }
-    if (bar.look.mode !== "unchanged") {
-      fields.push(
-        this._select_(
-          ICONS.at_end[bar.at_end] ? this._fieldLabel(ICONS.at_end[bar.at_end], this._t("at_end")) : this._t("at_end"),
-          bar.at_end,
-          this._options_("at_end", ["turn_off", "restore", "nothing"]),
-          set("at_end")
-        )
-      );
-    }
-    return fields;
+  _atStartField(bar, scene, redraw) {
+    if (scene || bar.look.mode === "off" || bar.look.mode === "unchanged") return null;
+    return this._select_(
+      this._fieldLabel(ICONS.at_start[bar.at_start], this._t("at_start")),
+      bar.at_start,
+      this._options_("at_start", ["turn_on", "adjust"]),
+      (value) => {
+        bar.at_start = value;
+        redraw();
+      }
+    );
+  }
+
+  _atEndField(bar, redraw) {
+    if (bar.look.mode === "unchanged") return null;
+    return this._select_(
+      ICONS.at_end[bar.at_end] ? this._fieldLabel(ICONS.at_end[bar.at_end], this._t("at_end")) : this._t("at_end"),
+      bar.at_end,
+      this._options_("at_end", ["turn_off", "restore", "nothing"]),
+      (value) => {
+        bar.at_end = value;
+        redraw();
+      }
+    );
   }
 
   _lookEditor(bar) {
@@ -2281,11 +2508,13 @@ class LightPlannerPanel extends HTMLElement {
     const body = h("div", { class: "look" });
     const draw = () => {
       const children = [this._lookModes(look)];
+      this._syncSwatches = null;
       if (look.mode !== "off" && look.mode !== "unchanged") {
-        if (look.mode !== "keep") children.push(this._swatches(look, draw));
-        if (look.mode === "white") children.push(this._temperatureField(look));
-        if (look.mode === "color") children.push(this._colorWheel(look));
-        children.push(...this._brightnessFields(look, draw));
+        const side = h("div", { class: "look-side" });
+        if (look.mode !== "keep") side.append(this._swatches(look, draw));
+        if (look.mode === "white") side.append(this._temperatureField(look));
+        side.append(...this._brightnessFields(look, draw));
+        children.push(h("div", { class: "look-body" }, look.mode === "color" ? this._colorWheel(look) : null, side));
       }
       body.replaceChildren(...children);
     };
@@ -2296,11 +2525,12 @@ class LightPlannerPanel extends HTMLElement {
   _lookModes(look) {
     return h(
       "div",
-      { class: "modes" },
+      { class: "seg", role: "group", "aria-label": this._t("look") },
       ["keep", "white", "color", "off", "unchanged"].map((mode) =>
         h(
           "button",
           {
+            type: "button",
             "aria-pressed": String(look.mode === mode),
             onclick: () => {
               look.mode = mode;
@@ -2315,30 +2545,34 @@ class LightPlannerPanel extends HTMLElement {
   }
 
   _swatches(look, draw) {
-    return h(
-      "div",
-      { class: "swatches" },
-      PRESETS.map(([key, preset]) => {
-        const [background] = lookColors({ ...newLook(), ...preset });
-        return h("button", {
-          "aria-label": this._t(key),
-          title: this._t(key),
-          style: `background:${background}`,
-          onclick: () => {
-            Object.assign(look, preset);
-            draw();
-            this._changed();
-          },
-        });
-      })
-    );
+    const buttons = PRESETS.map(([key, preset]) => {
+      const [background] = lookColors({ ...newLook(), ...preset });
+      const swatch = h("button", {
+        type: "button",
+        "aria-label": this._t(key),
+        title: this._t(key),
+        style: `background:${background}`,
+        onclick: () => {
+          Object.assign(look, preset);
+          draw();
+          this._changed();
+        },
+      });
+      return [swatch, preset];
+    });
+    this._syncSwatches = () => {
+      for (const [swatch, preset] of buttons) swatch.setAttribute("aria-pressed", String(sameLook(look, preset)));
+    };
+    this._syncSwatches();
+    return h("div", { class: "swatches" }, buttons.map(([swatch]) => swatch));
   }
 
   _temperatureField(look) {
-    const value = h("span", {}, `${look.kelvin} K`);
+    const value = h("output", {}, `${look.kelvin} K`);
     const setKelvin = (kelvin) => {
       look.kelvin = kelvin;
       value.textContent = `${kelvin} K`;
+      this._syncSwatches?.();
       this._changed();
     };
     const clamped = Math.min(6500, Math.max(2000, look.kelvin));
@@ -2356,10 +2590,16 @@ class LightPlannerPanel extends HTMLElement {
         max: 6500,
         step: 50,
         value: clamped,
+        "aria-label": this._t("temperature"),
         oninput: (e) => setKelvin(Number(e.target.value)),
       });
     }
-    return h("div", { class: "fld" }, h("span", {}, `${this._t("temperature")} `, value), slider);
+    return h(
+      "div",
+      { class: "fld temp-track" },
+      h("span", { class: "fld-head" }, h("span", {}, this._t("temperature")), value),
+      slider
+    );
   }
 
   _brightnessFields(look, draw) {
@@ -2369,6 +2609,8 @@ class LightPlannerPanel extends HTMLElement {
         { class: "check" },
         h("input", {
           type: "checkbox",
+          class: "switch",
+          role: "switch",
           checked: look.brightness !== null,
           onchange: (e) => {
             look.brightness = e.target.checked ? 80 : null;
@@ -2380,26 +2622,22 @@ class LightPlannerPanel extends HTMLElement {
       ),
     ];
     if (look.brightness === null) return fields;
-    const percent = h("span", {}, `${look.brightness}%`);
-    fields.push(
-      h(
-        "label",
-        { class: "fld" },
-        h("span", {}, `${this._t("brightness")} `, percent),
-        h("input", {
-          type: "range",
-          min: 1,
-          max: 100,
-          step: 1,
-          value: look.brightness,
-          oninput: (e) => {
-            look.brightness = Number(e.target.value);
-            percent.textContent = `${look.brightness}%`;
-            this._changed();
-          },
-        })
-      )
-    );
+    const percent = h("output", {}, `${look.brightness}%`);
+    const slider = h("input", {
+      type: "range",
+      min: 1,
+      max: 100,
+      step: 1,
+      value: look.brightness,
+      oninput: (e) => {
+        look.brightness = Number(e.target.value);
+        percent.textContent = `${look.brightness}%`;
+        rangeFill(e.target);
+        this._changed();
+      },
+    });
+    rangeFill(slider);
+    fields.push(h("label", { class: "fld" }, h("span", { class: "fld-head" }, h("span", {}, this._t("brightness")), percent), slider));
     return fields;
   }
 
@@ -2408,6 +2646,7 @@ class LightPlannerPanel extends HTMLElement {
     const set = (hue, saturation) => {
       look.rgb = hsToRgb(hue, saturation);
       place();
+      this._syncSwatches?.();
       this._changed();
     };
     const pick = (event) => {
@@ -2468,7 +2707,6 @@ class LightPlannerPanel extends HTMLElement {
     });
     this._pvSlider = h("input", {
       type: "range",
-      class: "sim-slider",
       min: 0,
       max: DAY - 1,
       step: 1,
@@ -2484,29 +2722,38 @@ class LightPlannerPanel extends HTMLElement {
       h("button", { type: "button", onclick: () => this._setSimulation(index, this._pvTime) }, name)
     );
     this._previewEl.replaceChildren(
-      h("div", { class: "sec", style: "margin-top:0" }, this._t("simulation")),
+      h("div", { class: "head" }, h("h2", {}, this._t("simulation"))),
       h(
         "div",
         { class: "sim-head" },
-        h("div", { class: "fld" }, this._t("day"), h("div", { class: "days" }, this._pvDayButtons)),
+        h(
+          "div",
+          { class: "fld" },
+          h("span", {}, this._t("day")),
+          h("div", { class: "seg", role: "group", "aria-label": this._t("day") }, this._pvDayButtons)
+        ),
         h(
           "div",
           { class: "sim-time" },
           h("label", { class: "fld" }, this._t("time"), this._pvTimeInput),
-          h(
-            "button",
+          button(
+            this._t("now"),
             {
-              type: "button",
               onclick: () => {
                 const now = new Date();
                 this._setSimulation((now.getDay() + 6) % 7, clockOf(now));
               },
             },
-            this._t("now")
+            "mdi:clock-outline"
           )
         )
       ),
-      this._pvSlider,
+      h(
+        "div",
+        { class: "sim-slider" },
+        this._pvSlider,
+        h("div", { class: "sim-ticks", "aria-hidden": "true" }, ["00", "06", "12", "18", "24"].map((hour) => h("span", {}, hour)))
+      ),
       this._previewResult
     );
     this._syncSimulation();
@@ -2536,7 +2783,7 @@ class LightPlannerPanel extends HTMLElement {
     const result = this._preview;
     if (!result) return;
     if (!result.lights.length && !result.scenes.length) {
-      this._previewResult.replaceChildren(h("p", { class: "muted" }, this._t("no_lights")));
+      this._previewResult.replaceChildren(h("p", { class: "hint sim-note" }, this._t("no_lights")));
       return;
     }
     const tiles = result.lights.map((light) => {
@@ -2567,7 +2814,7 @@ class LightPlannerPanel extends HTMLElement {
     const children = [h("div", { class: "sim-tiles" }, tiles)];
     if (result.scenes.length) {
       const scenes = this._list(result.scenes.map((s) => this._entityLabel(s.id)));
-      children.push(h("p", { class: "muted" }, this._t("also_activated", { scenes })));
+      children.push(h("p", { class: "hint sim-note" }, this._t("also_activated", { scenes })));
     }
     this._previewResult.replaceChildren(...children);
   }
