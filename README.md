@@ -28,7 +28,7 @@ Say your evening lights start at sunset, two more lamps join at 17:30, one goes 
 - **Home Assistant's own target picker**: lights, devices, areas, floors, labels and scenes, several in one row. A newly labeled light joins on its own. From Home Assistant 2026.11 you can exclude things from a target, such as a device's status LED.
 - **Start** at a time, at sunset or sunrise with an offset, or when the sun drops below an elevation, optionally "not before" a time.
 - **End** at a time or at sunset or sunrise with an offset, then turn off, restore the previous state, or do nothing.
-- **Scene-style light per time window**: on with a brightness, a color temperature or a color; off; or do nothing. The time window shows its light as a tile card. Tap it, and the light's own dialog opens, as for any light in Home Assistant: the brightness slider, the color wheel and color temperature, and your lights' favorite colors, offered only for what the row's lights support. Extra buttons do what a light can't: do nothing, keep the brightness, or keep the color. Done keeps the light; Cancel puts it back. No real light changes while you edit.
+- **Scene-style light per time window**: on with a brightness, a color temperature or a color; off; or do nothing. The time window shows its light as a tile card. Tap it, and the light's own dialog opens, as for any light in Home Assistant: the brightness slider, the color wheel and color temperature, and your lights' favorite colors, offered only for what the row's lights support. Two things a light can't do are added: a Keep button under the brightness, color or color temperature keeps that part of the lights as it is, and Do nothing beside the power button leaves the lights alone. Done keeps the light; Cancel puts it back. No real light changes while you edit.
 - **Weekdays** and **conditions**, shown like the conditions of an automation: anyone, everyone, or nobody home, or a specific person.
 - **Arriving home** applies whatever is scheduled at that moment, even if you missed the start.
 - **Manual changes**: an optional condition per flow leaves lights alone that someone or something else changed.
@@ -40,7 +40,7 @@ Say your evening lights start at sunset, two more lamps join at 17:30, one goes 
 
 ![Scrolling the day under the red line while the lights and the schedule follow](https://raw.githubusercontent.com/EReaso/light-planner/main/docs/images/simulation.gif)
 
-<img src="https://raw.githubusercontent.com/EReaso/light-planner/main/docs/images/editor.png" alt="Setting a time window's light in the light's own dialog, with buttons to do nothing or keep the brightness or color" width="60%">
+<img src="https://raw.githubusercontent.com/EReaso/light-planner/main/docs/images/editor.png" alt="Setting a time window's light in the light's own dialog, with a Keep button under the color wheel" width="60%">
 
 ## Requirements
 

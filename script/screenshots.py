@@ -470,7 +470,7 @@ def shoot_editor(page: Page, path: Path, bar_label: str) -> None:
     # The time window's light opens in the light's own dialog, shown here on its color wheel.
     detail.locator(".look-tile hui-tile-card").click()
     dialog = panel.locator("ha-adaptive-dialog")
-    light = dialog.locator("more-info-light")
+    light = dialog.locator(".real-light")
     light.wait_for()
     light.get_by_role("button", name="Color", exact=True).click()
     light.locator("ha-hs-color-picker").wait_for()
