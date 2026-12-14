@@ -67,7 +67,7 @@ const I18N = {
     "look_mode.white": "White",
     "look_mode.color": "Color",
     "look_mode.off": "Off",
-    "look_mode.unchanged": "Leave alone",
+    "look_mode.unchanged": "Do nothing",
     brightness: "Brightness",
     brightness_kept: "Brightness unchanged",
     keep_brightness: "Keep brightness",
@@ -268,7 +268,7 @@ const I18N = {
     "look_mode.white": "Weiß",
     "look_mode.color": "Farbe",
     "look_mode.off": "Aus",
-    "look_mode.unchanged": "Nicht anfassen",
+    "look_mode.unchanged": "Nichts tun",
     brightness: "Helligkeit",
     brightness_kept: "Helligkeit unverändert",
     keep_brightness: "Helligkeit beibehalten",
@@ -605,7 +605,8 @@ main { max-width: 1040px; margin: 0 auto; padding: 16px 16px 96px; display: flex
 .paint-off { background: repeating-linear-gradient(135deg, var(--secondary-background-color) 0 5px, var(--divider-color) 5px 10px); color: var(--primary-text-color); }
 .paint-unchanged { background: var(--card-background-color); color: var(--secondary-text-color); box-shadow: none; border: 1.5px dashed color-mix(in srgb, var(--secondary-text-color) 70%, transparent); }
 .paint-scene { background: color-mix(in srgb, var(--primary-color) 30%, var(--card-background-color)); color: var(--primary-text-color); }
-.grip { position: absolute; top: 0; bottom: 0; width: 10px; cursor: ew-resize; }
+/* Above the bar's icons, which on a short bar reach its edges; never more than a quarter each, so its middle still moves it. */
+.grip { position: absolute; top: 0; bottom: 0; z-index: 1; width: min(10px, 25%); cursor: ew-resize; }
 .grip.l { left: 0; }
 .grip.r { right: 0; }
 .handle { position: absolute; top: 0; bottom: 0; width: ${HANDLE}px; display: flex; align-items: center; cursor: ew-resize; touch-action: none; user-select: none; z-index: 3; --mdc-icon-size: 18px; }
@@ -1587,11 +1588,14 @@ class LightPlannerPanel extends HTMLElement {
     const scroller = h("div", {
       class: "tl-scroll",
       onscroll: () => this._scrolled(),
+      onscrollend: () => this._scrollEnded(),
       onpointerdown: (event) => this._panStart(event),
       onpointermove: (event) => this._panMove(event),
       onpointerup: () => this._panEnd(),
       onpointercancel: () => this._panEnd(),
     });
+    // Someone scrolling the day themselves takes over from a scroll set here.
+    scroller.addEventListener("wheel", () => this._scrollEnded(), { passive: true });
     const knob = h("div", {
       class: "knob",
       tabindex: 0,
@@ -1663,22 +1667,28 @@ class LightPlannerPanel extends HTMLElement {
   }
 
   // The red line stands in the middle, so scrolling by one day's width covers 00:00 to 24:00.
+  // While the day scrolls to a time set here, the positions on the way aren't times anyone picked: they're ignored
+  // until the scroll ends, or someone scrolls, swipes or drags the day themselves.
   _scrollTo(minute, smooth = false) {
     this._scrollTarget = minute;
+    clearTimeout(this._scrollTimer);
+    this._scrollTimer = setTimeout(() => this._scrollEnded(), smooth ? 1000 : 100);
     this._ov.scroller.scrollTo({ left: (minute / DAY) * this._dayWidth(), behavior: smooth ? "smooth" : "instant" });
   }
 
+  _scrollEnded() {
+    this._scrollTarget = undefined;
+  }
+
   _scrolled() {
+    if (this._scrollTarget !== undefined) return;
     const minute = clamp(Math.round((this._ov.scroller.scrollLeft / this._dayWidth()) * DAY), 0, DAY - 1);
-    // A scroll we asked for lands on its minute, not on a rounding of its pixels.
-    const target = this._scrollTarget;
-    const settled = target !== undefined && Math.abs(minute - target) <= 1 ? target : minute;
-    if (settled === target) this._scrollTarget = undefined;
-    if (settled !== this._minute) this._simulate(this._day, settled, true);
+    if (minute !== this._minute) this._simulate(this._day, minute, true);
   }
 
   // A mouse drags the day the way a finger does.
   _panStart(event) {
+    this._scrollEnded();
     if (event.pointerType !== "mouse" || event.button !== 0 || event.target.closest(".flow-name")) return;
     this._pan = { x: event.clientX, left: this._ov.scroller.scrollLeft };
     this._ov.scroller.setPointerCapture(event.pointerId);
@@ -1687,7 +1697,6 @@ class LightPlannerPanel extends HTMLElement {
 
   _panMove(event) {
     if (!this._pan) return;
-    this._scrollTarget = undefined;
     this._ov.scroller.scrollLeft = this._pan.left - (event.clientX - this._pan.x);
   }
 
@@ -1988,7 +1997,8 @@ class LightPlannerPanel extends HTMLElement {
     ed.savebar.hidden = !dirty;
     ed.discard.hidden = !this._saved[flow.id];
     ed.enabled.checked = flow.enabled;
-    if (!flow.enabled && !ed.alerts.querySelector("[alert-type=warning]")) {
+    // Built once while the flow is off, so the Enable button keeps focus through edits.
+    if (!flow.enabled && !ed.alerts.querySelector("[alert-type=info]")) {
       const enable = haButton(this._t("enable"), { slot: "action", appearance: "plain", onclick: () => this._menuAction("enable") });
       fill(ed.alerts, h("ha-alert", { "alert-type": "info" }, this._t("disabled_alert"), enable));
     } else if (flow.enabled && ed.alerts.querySelector("[alert-type=info]")) {
@@ -2203,7 +2213,12 @@ class LightPlannerPanel extends HTMLElement {
   // pages, in a dialog that becomes a bottom sheet on a phone.
   _showHelp() {
     this._helpDialog ??= this.shadowRoot.appendChild(
-      h("ha-adaptive-dialog", { headerTitle: this._t("help"), width: "medium" }, this._helpBody()),
+      h(
+        "ha-adaptive-dialog",
+        // Closed by Escape or its X, the dialog says so; without noting it, the next open would change nothing.
+        { headerTitle: this._t("help"), width: "medium", onclosed: (event) => (event.target.open = false) },
+        this._helpBody(),
+      ),
     );
     this._helpDialog.open = true;
   }
