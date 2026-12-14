@@ -40,7 +40,7 @@ Say your evening lights start at sunset, two more lamps join at 17:30, one goes 
 
 ![Scrolling the day under the red line while the lights and the schedule follow](https://raw.githubusercontent.com/EReaso/light-planner/main/docs/images/simulation.gif)
 
-<img src="https://raw.githubusercontent.com/EReaso/light-planner/main/docs/images/editor.png" alt="Editing a time window: a tile card with brightness, color temperature and color sliders" width="60%">
+<img src="https://raw.githubusercontent.com/EReaso/light-planner/main/docs/images/editor.png" alt="Editing a time window: a tile card with brightness and color temperature sliders and the color wheel" width="60%">
 
 ## Requirements
 
