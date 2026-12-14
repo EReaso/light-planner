@@ -70,6 +70,7 @@ const I18N = {
     light_dialog_failed: "The light's controls didn't load. Reload the page and try again.",
     look_nothing: "Do nothing",
     keep_color: "Keep color",
+    keep_as_is: "Keep as is",
     "hue.red": "red",
     "hue.orange": "orange",
     "hue.yellow": "yellow",
@@ -263,6 +264,7 @@ const I18N = {
     light_dialog_failed: "Die Lichtsteuerung wurde nicht geladen. Lade die Seite neu und versuche es noch einmal.",
     look_nothing: "Nichts tun",
     keep_color: "Farbe beibehalten",
+    keep_as_is: "Beibehalten",
     "hue.red": "rot",
     "hue.orange": "orange",
     "hue.yellow": "gelb",
@@ -610,8 +612,8 @@ main { max-width: 1040px; margin: 0 auto; padding: 16px 16px 96px; display: flex
 .look-tile { border: 1px solid var(--divider-color); border-radius: var(--ha-card-border-radius, 12px); background: var(--ha-card-background, var(--card-background-color)); overflow: hidden; }
 .look-tile:empty { min-height: 56px; }
 .look-tile hui-tile-card { display: block; --ha-card-border-width: 0; --ha-card-box-shadow: none; --ha-card-background: transparent; }
-/* In the dialog, laid out as Home Assistant lays out a light's: the state, the slider or wheel, the buttons that
-   pick between them, then Keep and the favorite colors. Doing nothing folds the light away around the buttons. */
+/* In the dialog, laid out as Home Assistant lays out a light's: the state, the slider or wheel with Keep under it,
+   the buttons that pick between them, then the favorite colors. Doing nothing folds the light away around the buttons. */
 .real-light { display: flex; flex-direction: column; align-items: center; gap: var(--ha-space-6, 24px); padding-top: var(--ha-space-2, 8px); }
 .lp-state { margin: 0; font-size: 36px; line-height: var(--ha-line-height-condensed, 1.2); text-align: center; }
 .real-light .hint { margin: calc(-1 * var(--ha-space-4, 16px)) 0 0; text-align: center; }
@@ -620,7 +622,7 @@ main { max-width: 1040px; margin: 0 auto; padding: 16px 16px 96px; display: flex
 .lp-fold > div { min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; }
 .real-light.idle .lp-fold { grid-template-rows: 0fr; margin-top: calc(-1 * var(--ha-space-6, 24px)); }
 @media (prefers-reduced-motion: reduce) { .lp-fold { transition: none; } }
-.lp-below { gap: var(--ha-space-4, 16px); }
+.lp-main-box { gap: var(--ha-space-3, 12px); }
 .real-light .wheel { display: block; flex: none; width: 28px; height: 28px; border-radius: 50%; }
 .real-light .wheel.color { background: url(/static/images/color_wheel.png) center / cover; }
 .real-light .wheel.color-temp { background: linear-gradient(#ffa000 0%, #fff 50%, #a6d1ff 100%); }
@@ -2832,8 +2834,8 @@ class LightPlannerPanel extends HTMLElement {
 
   // Home Assistant's dialog for a light, put together from its own parts for a light that doesn't exist: the state,
   // the brightness slider, color wheel or color temperature, the row of buttons that picks between them, and the
-  // favorite colors. Under the buttons, Keep leaves that part of the lights as it is, and beside them, Do nothing
-  // leaves the lights alone. The parts act through the "hassApi" context, answered here: what they would do to the
+  // favorite colors. Under the slider or wheel, Keep leaves that part of the lights as it is, and in the row of
+  // buttons, Do nothing leaves the lights alone. The parts act through the "hassApi" context, answered here: what they would do to the
   // light changes the copy of the window's light instead.
   _realLight(row, look, lit, abilities, favorites, changed) {
     const entityId = "light.light_planner_preview";
@@ -2921,7 +2923,7 @@ class LightPlannerPanel extends HTMLElement {
         : []),
     );
 
-    // Keep, for the part of the light the slider or wheel above sets.
+    // Keep, for the part of the light the slider or wheel above it sets.
     const keep = h("ha-filter-chip", {
       onclick: () => {
         if (control === "brightness") look.brightness = look.brightness === null ? lit.brightness : null;
@@ -2937,9 +2939,9 @@ class LightPlannerPanel extends HTMLElement {
       { class: "real-light" },
       state,
       hint,
-      h("div", { class: "lp-fold" }, h("div", {}, main)),
+      h("div", { class: "lp-fold" }, h("div", { class: "lp-main-box" }, main, controls.length ? keep : null)),
       buttons,
-      h("div", { class: "lp-fold" }, h("div", { class: "lp-below" }, controls.length ? keep : null, favorite)),
+      favorite && h("div", { class: "lp-fold" }, h("div", {}, favorite)),
     );
     box.addEventListener("context-request", (event) => {
       if (event.context !== "hassApi") return;
@@ -2973,7 +2975,9 @@ class LightPlannerPanel extends HTMLElement {
         button.disabled = off || nothing;
       }
       const kept = control === "brightness" ? look.brightness === null : look.mode === "keep";
-      keep.label = this._t(control === "brightness" ? "keep_brightness" : "keep_color");
+      // Right under the slider or wheel, so it says only what it does; what it keeps is in its tooltip.
+      keep.label = this._t("keep_as_is");
+      keep.title = this._t(control === "brightness" ? "keep_brightness" : "keep_color");
       keep.selected = kept && !off;
       keep.disabled = off || nothing;
     };
