@@ -2,7 +2,7 @@
 
 Light Planner is a Home Assistant custom integration in `custom_components/light_planner`. It schedules lights from a sidebar panel. This file is adapted from [Home Assistant Core's `AGENTS.md`](https://github.com/home-assistant/core/blob/dev/AGENTS.md). When the two disagree, follow this file.
 
-The minimum Home Assistant version is 2026.10 (`hacs.json`). Tests run on the newer release `pytest-homeassistant` pins, so passing tests do not prove an API exists in 2026.10. Tests and CI use Python 3.14. This is a fork of [rhd944dot1/light-planner](https://github.com/rhd944dot1/light-planner): flows already stored by either one must keep loading.
+Only the latest Home Assistant release is supported, and the tests run on the release `pytest-homeassistant` pins. `hacs.json` still lets 2026.10 install, but older releases may break without notice, as the README says. When `hacs.json` changes, update the README's Requirements section too. Tests and CI use Python 3.14. This is a fork of [rhd944dot1/light-planner](https://github.com/rhd944dot1/light-planner): flows already stored by either one must keep loading.
 
 There is no quality scale, no `strings.json`, no entity platform, and no separate library on PyPI. Do not add `quality_scale.yaml`, a scaffold, or a build step.
 
