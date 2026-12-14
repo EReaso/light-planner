@@ -467,12 +467,16 @@ def shoot_editor(page: Page, path: Path, bar_label: str) -> None:
     panel = page.locator("light-planner-panel")
     panel.locator(f'.tbar.main[aria-label*="{bar_label}"]').click()
     detail = panel.locator(".detail")
-    # The light's card, with Home Assistant's color wheel opened under its color.
-    detail.locator(".tile-look hui-tile-card").wait_for()
-    detail.locator(".color-button").click()
-    detail.locator("ha-hs-color-picker").wait_for()
+    # The time window's light opens in the light's own dialog, shown here on its color wheel.
+    detail.locator(".look-tile hui-tile-card").click()
+    dialog = panel.locator("ha-adaptive-dialog")
+    light = dialog.locator(".real-light")
+    light.wait_for()
+    light.get_by_role("button", name="Color", exact=True).click()
+    light.locator("ha-hs-color-picker").wait_for()
     page.wait_for_timeout(600)
-    detail.screenshot(path=str(path))
+    dialog.locator("dialog").screenshot(path=str(path))
+    dialog.get_by_role("button", name="Cancel").click()
     print(f"Wrote {path.name}", flush=True)
 
 
