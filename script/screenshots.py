@@ -32,6 +32,8 @@ import yaml
 REPO = Path(__file__).resolve().parents[1]
 DEFAULT_SCENE = Path(__file__).resolve().parent / "screenshots.yaml"
 ORIGIN_HOST = "127.0.0.1"
+# What a light in the scene supports, as the template light action that gives it.
+ACTIONS = {"brightness": "set_level", "color_temp": "set_temperature", "hs": "set_hs"}
 
 
 def main() -> int:
@@ -117,6 +119,7 @@ def write_config(config_dir: Path, port: int, scene: dict) -> None:
         state: "on"
         turn_on: []
         turn_off: []"""
+        + "".join(f"\n        {ACTIONS[ability]}: []" for ability in light.get("supports", []))
         for light in scene["lights"]
     )
     (config_dir / "configuration.yaml").write_text(
@@ -464,8 +467,11 @@ def shoot_editor(page: Page, path: Path, bar_label: str) -> None:
     panel = page.locator("light-planner-panel")
     panel.locator(f'.tbar.main[aria-label*="{bar_label}"]').click()
     detail = panel.locator(".detail")
-    detail.locator(".wheel").wait_for()
-    page.wait_for_timeout(400)
+    # The light's card, with Home Assistant's color wheel opened under its color.
+    detail.locator(".tile-look hui-tile-card").wait_for()
+    detail.locator(".color-button").click()
+    detail.locator("ha-hs-color-picker").wait_for()
+    page.wait_for_timeout(600)
     detail.screenshot(path=str(path))
     print(f"Wrote {path.name}", flush=True)
 
@@ -508,13 +514,13 @@ def shoot_simulation(page: Page, origin: str, path: Path, picture: dict) -> None
     viewport = page.viewport_size
     clip = clip_of(box, viewport)
     clip["height"] = min(clip["height"], 900)
-    axis = panel.locator(".axis-track")
-    frames = drag(
+    frames = step_day(
         page,
-        axis,
-        dx_ratio=(picture.get("from", 0.12), picture.get("to", 0.78)),
+        panel.locator(".knob"),
+        start=picture.get("from", 0.12),
+        end=picture.get("to", 0.78),
         frames=8,
-        pause=200,
+        pause=500,
         clip=clip,
     )
     save_gif(frames, path, 180)
@@ -543,6 +549,30 @@ def crop_between(panel, top_selector: str, bottom_selector: str, path: Path) -> 
     if right - left < 20 or lower - upper < 20:
         raise RuntimeError(f"Target picker crop is empty: {(left, upper, right, lower)}")
     image.crop((left, upper, right, lower)).save(path)
+
+
+def step_day(page: Page, knob, start: float, end: float, frames: int, pause: int, clip: dict) -> list[Image.Image]:
+    """Move the day under the red line with its time label's arrow keys, 5 minutes a step, from and to shares of the day."""
+    steps_per_day = 24 * 12
+    first = round(start * steps_per_day)
+    last = round(end * steps_per_day)
+    knob.focus()
+    page.keyboard.press("Home")
+    for _ in range(first):
+        page.keyboard.press("ArrowRight")
+    page.wait_for_timeout(pause)
+    shots = []
+    done = first
+    for index in range(frames):
+        target = first + (last - first) * index // (frames - 1)
+        for _ in range(target - done):
+            page.keyboard.press("ArrowRight")
+        done = target
+        page.wait_for_timeout(pause)
+        shots.append(Image.open(BytesIO(page.screenshot(clip=clip))).convert("RGB"))
+    if len({shot.tobytes() for shot in shots}) < 2:
+        raise RuntimeError("The recording did not move")
+    return shots
 
 
 def drag(page: Page, target, frames: int, pause: int, clip: dict, dx: int = 0, dx_ratio: tuple[float, float] | None = None) -> list[Image.Image]:
