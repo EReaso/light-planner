@@ -28,6 +28,7 @@ Say your evening lights start at sunset, two more lamps join at 17:30, one goes 
 - **Home Assistant's own target picker**: lights, devices, areas, floors, labels and scenes, several in one row. A newly labeled light joins on its own. From Home Assistant 2026.11 you can exclude things from a target, such as a device's status LED.
 - **Start** at a time, at sunset or sunrise with an offset, or when the sun drops below an elevation, optionally "not before" a time.
 - **End** at a time or at sunset or sunrise with an offset, then turn off, restore the previous state, or do nothing.
+- **Start and end shown like an automation's triggers**: each is a card that folds up to say when, with Home Assistant's own time, offset and elevation fields inside.
 - **Scene-style light per time window**: on with a brightness, a color temperature or a color; off; or do nothing. You set it on Home Assistant's own tile card for a pretend light: On, Off and Do nothing buttons beside its name, brightness and color temperature sliders, and Home Assistant's color wheel, offered only for what the row's lights support. Each ends in a button that keeps that part of the light as it is. No real light changes while you edit.
 - **Weekdays** and **conditions**, shown like the conditions of an automation: anyone, everyone, or nobody home, or a specific person.
 - **Arriving home** applies whatever is scheduled at that moment, even if you missed the start.
