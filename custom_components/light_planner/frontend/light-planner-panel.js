@@ -68,8 +68,15 @@ const I18N = {
     "look_mode.color": "Color",
     "look_mode.off": "Off",
     "look_mode.unchanged": "Leave alone",
-    set_brightness: "Set brightness",
     brightness: "Brightness",
+    brightness_kept: "Brightness unchanged",
+    keep_brightness: "Keep brightness",
+    brightness_hint: "Drag the brightness to set it",
+    unchanged_hint: "The lights stay as they are",
+    look_on: "On",
+    look_nothing: "Do nothing",
+    keep_color: "Keep color",
+    keep_temperature: "Keep color temperature",
     temperature: "Color temperature",
     color: "Color",
     "hue.red": "red",
@@ -262,8 +269,15 @@ const I18N = {
     "look_mode.color": "Farbe",
     "look_mode.off": "Aus",
     "look_mode.unchanged": "Nicht anfassen",
-    set_brightness: "Helligkeit setzen",
     brightness: "Helligkeit",
+    brightness_kept: "Helligkeit unverändert",
+    keep_brightness: "Helligkeit beibehalten",
+    brightness_hint: "Zum Festlegen die Helligkeit ziehen",
+    unchanged_hint: "Die Lichter bleiben, wie sie sind",
+    look_on: "An",
+    look_nothing: "Nichts tun",
+    keep_color: "Farbe beibehalten",
+    keep_temperature: "Farbtemperatur beibehalten",
     temperature: "Farbtemperatur",
     color: "Farbe",
     "hue.red": "rot",
@@ -412,6 +426,7 @@ const HANDLE = 36;
 const TARGET_KEYS = ["entity_id", "device_id", "area_id", "floor_id", "label_id"];
 const PRESENCE = ["anyone_home", "everyone_home", "nobody_home", "person"];
 const LOOK_MODES = ["keep", "white", "color", "off", "unchanged"];
+const LIT = ["keep", "white", "color"];
 const START_TYPES = ["time", "sunset", "sunrise", "sun_elevation"];
 const END_TYPES = ["time", "sunset", "sunrise"];
 const CLOCK = { time: { no_second: true } };
@@ -543,7 +558,7 @@ main { max-width: 1040px; margin: 0 auto; padding: 16px 16px 96px; display: flex
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .frame { border: 1px solid var(--divider-color); border-radius: var(--lp-radius); overflow: hidden; background: var(--card-background-color); }
 .scroll { overflow-x: auto; }
-.lines { min-width: 760px; }
+.lines { position: relative; min-width: 760px; }
 .line { display: grid; grid-template-columns: var(--lp-name-col) minmax(0, 1fr); border-top: 1px solid var(--divider-color); }
 .line.axis { border-top: 0; }
 .line.sel { background: color-mix(in srgb, var(--primary-color) 6%, transparent); }
@@ -564,7 +579,9 @@ main { max-width: 1040px; margin: 0 auto; padding: 16px 16px 96px; display: flex
 }
 .grid-track { position: relative; background-image: linear-gradient(to right, var(--divider-color) 1px, transparent 1px); background-size: calc(100% / 12) 100%; }
 .track { height: 52px; cursor: copy; overflow: hidden; }
-.cursor { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--lp-cursor); pointer-events: none; z-index: 3; }
+/* One red line for the simulated time, from the hour labels through every row; the sticky names stay above it. */
+.cursor { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--lp-cursor); pointer-events: none; z-index: 3;
+  left: calc(var(--lp-name-col) + (100% - var(--lp-name-col)) * var(--at, 0)); }
 .night { position: absolute; top: 0; bottom: 0; background: var(--lp-night); pointer-events: none; }
 .axis .grid-track { height: 44px; }
 .tick { position: absolute; bottom: 6px; font-size: 11px; color: var(--secondary-text-color); transform: translateX(-50%); font-variant-numeric: tabular-nums; }
@@ -601,11 +618,52 @@ main { max-width: 1040px; margin: 0 auto; padding: 16px 16px 96px; display: flex
 .outlined { border: 1px solid var(--divider-color); border-radius: var(--lp-radius); background: var(--card-background-color); }
 .detail { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
 .placeholder { display: flex; align-items: center; gap: 10px; color: var(--secondary-text-color); font-size: 13px; --mdc-icon-size: 20px; }
-.detail-head { display: flex; align-items: center; gap: 12px; padding-top: 16px; border-top: 1px solid var(--divider-color); --mdc-icon-size: 22px; }
+.detail-head { scroll-margin-top: calc(var(--header-height, 56px) + 16px); display: flex; align-items: center; gap: 12px; padding-top: 16px; border-top: 1px solid var(--divider-color); --mdc-icon-size: 22px; }
 .detail-head > ha-icon { color: var(--secondary-text-color); }
 .detail-head h3 { flex: 1; min-width: 0; font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
 .look { display: flex; flex-direction: column; gap: 16px; }
 .modes { height: 40px; --control-select-padding: 3px; --control-select-border-radius: 12px; }
+/* A pretend light: Home Assistant's light controls, setting what the time window does instead of a real light. */
+.light-card { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 20px 16px 16px; border: 1px solid var(--divider-color); border-radius: var(--lp-radius); }
+.lc-head { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.lc-value { font-size: 44px; line-height: 52px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.lc-value small { margin-left: 2px; font-size: 24px; color: var(--secondary-text-color); }
+.lc-value.word { font-size: 28px; line-height: 52px; }
+.lc-text { font-size: 14px; color: var(--secondary-text-color); }
+.lc-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 24px; }
+.lc-controls ha-control-slider { --control-slider-thickness: 130px; --control-slider-border-radius: var(--ha-border-radius-6xl, 36px); --control-slider-tooltip-font-size: var(--ha-font-size-xl, 20px);
+  height: 45vh; min-height: 200px; max-height: 320px; }
+.lc-brightness { --control-slider-background-opacity: .2; }
+.lc-temp { --control-slider-background: linear-gradient(to bottom, var(--gradient)); --control-slider-background-opacity: 1; }
+.lc-controls ha-hs-color-picker { height: 45vh; min-height: 200px; max-height: 320px; }
+.lc-foot { display: flex; align-items: center; min-height: 40px; }
+.lc-foot .hint { text-align: center; }
+/* A tile card with its features laid out here, so each slider can end in a button that keeps that part of the light. */
+.tile-look { border: 1px solid var(--divider-color); border-radius: var(--ha-card-border-radius, 12px); background: var(--ha-card-background, var(--card-background-color)); overflow: hidden; }
+.tile-head { display: flex; align-items: center; gap: 8px; padding-right: 12px; }
+.tile-head hui-tile-card { flex: 1; min-width: 0; }
+.tile-actions { flex: none; height: 40px; --control-button-group-spacing: 6px; --control-button-border-radius: 10px; }
+.tile-actions ha-control-button { width: 40px; --mdc-icon-size: 20px; }
+.tile-actions ha-control-button.active { --control-button-icon-color: var(--lp-accent); --control-button-background-color: var(--lp-accent); --control-button-background-opacity: .2; }
+/* Doing nothing folds the light away; only the choice stays. */
+.tile-fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .25s ease; }
+.tile-fold > div { min-height: 0; overflow: hidden; }
+.tile-look.folded .tile-fold { grid-template-rows: 0fr; }
+@media (prefers-reduced-motion: reduce) { .tile-fold { transition: none; } }
+.tile-look hui-tile-card { display: block; --ha-card-border-width: 0; --ha-card-box-shadow: none; --ha-card-background: transparent; }
+.tile-features { display: flex; flex-direction: column; gap: 12px; padding: 0 8px 12px 12px; --feature-height: 42px; --feature-columns: 1;
+  --feature-border-radius: var(--ha-card-features-border-radius, var(--ha-border-radius-lg, 12px)); --feature-button-spacing: 12px; }
+.tile-feature { display: flex; align-items: center; gap: 4px; }
+.tile-feature hui-card-feature { flex: 1; min-width: 0; }
+.color-button { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: var(--feature-height); padding: 0 12px; border-radius: var(--feature-border-radius);
+  font-weight: 500; --mdc-icon-size: 20px; color: var(--primary-text-color);
+  background: linear-gradient(color-mix(in srgb, var(--card-background-color) 55%, transparent), color-mix(in srgb, var(--card-background-color) 55%, transparent)),
+    linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+.color-button > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile-wheel { display: flex; justify-content: center; padding: 4px 48px 4px 0; }
+.tile-wheel ha-hs-color-picker { width: min(240px, 100%); height: auto; aspect-ratio: 1; }
+.keep { flex: none; color: var(--secondary-text-color); border-radius: 50%; --mdc-icon-button-size: 40px; --mdc-icon-size: 20px; }
+.keep[aria-pressed=true] { color: var(--lp-accent); background: color-mix(in srgb, var(--lp-accent) 20%, transparent); }
 .conditions { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
 .cond { align-self: stretch; }
 .cond-head { display: flex; align-items: center; min-height: 48px; padding-right: 4px; }
@@ -641,6 +699,8 @@ main { max-width: 1040px; margin: 0 auto; padding: 16px 16px 96px; display: flex
   .flow-name { padding-left: 12px; }
   .line-name:not(.sel) ha-icon-button, .line-name > ha-icon { display: none; }
   .savebar > span { display: none; }
+  .lc-controls { gap: 16px; }
+  .lc-controls ha-control-slider { --control-slider-thickness: 104px; }
 }
 `;
 
@@ -698,6 +758,7 @@ const mod = (value, base = DAY) => ((value % base) + base) % base;
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 const lerp = (from, to, share) => from + (to - from) * share;
 const snap = (minutes) => Math.round(minutes / SNAP) * SNAP;
+const snap50 = (kelvin) => Math.round(kelvin / 50) * 50;
 const percent = (minutes) => `${(minutes / DAY) * 100}%`;
 const placed = (from, length) => `left:${percent(from)};width:${percent(length)}`;
 const weekdayOf = (date) => (date.getDay() + 6) % 7;
@@ -749,6 +810,36 @@ function kelvinToRgb(kelvin) {
   return [255, 170, 90].map((warm, i) => Math.round(lerp(warm, cool[i], share)));
 }
 
+function hsToRgb(hue, saturation) {
+  const channel = (n) => {
+    const k = (n + hue / 60) % 6;
+    return Math.round(255 * (1 - saturation * Math.max(0, Math.min(k, 4 - k, 1))));
+  };
+  return [channel(5), channel(3), channel(1)];
+}
+
+// Home Assistant's own formula, so the color temperature slider looks the way it does in a light's dialog.
+function temperatureRgb(kelvin) {
+  const t = kelvin / 100;
+  const red = t <= 66 ? 255 : 329.698727446 * (t - 60) ** -0.1332047592;
+  const green = t <= 66 ? 99.4708025861 * Math.log(t) - 161.1195681661 : 288.1221695283 * (t - 60) ** -0.0755148492;
+  const blue = t >= 66 ? 255 : t <= 19 ? 0 : 138.5177312231 * Math.log(t - 10) - 305.0447927307;
+  return [red, green, blue].map((channel) => clamp(Math.round(channel), 0, 255));
+}
+
+function temperatureGradient(min, max) {
+  return [...Array(11).keys()].map((step) => `rgb(${temperatureRgb(lerp(min, max, step / 10)).join(",")}) ${step * 10}%`).join(", ");
+}
+
+// A light's brightness slider takes its color, saturated enough to see, as Home Assistant does.
+function sliderColor(rgb) {
+  const [hue, saturation] = hueOf(rgb);
+  const value = Math.max(...rgb) / 255;
+  if (saturation >= 0.4) return `rgb(${rgb.join(",")})`;
+  if (saturation < 0.1) return `rgb(${hsToRgb(hue, saturation).map((channel) => Math.round((channel * 225) / 255)).join(",")})`;
+  return `rgb(${hsToRgb(hue, 0.4).map((channel) => Math.round(channel * value)).join(",")})`;
+}
+
 function hueName(rgb) {
   const [hue, saturation] = hueOf(rgb);
   if (saturation < 0.15) return "white.neutral";
@@ -795,6 +886,10 @@ class LightPlannerPanel extends HTMLElement {
     this._selectedRow = null;
     this._selectedBar = null;
     this._expanded = new Set();
+    // How a time window's light was set before it went off, did nothing or kept a part, so switching back restores it.
+    this._lastLit = new WeakMap();
+    // Whether a time window's light card was last shown folded, so folding animates from there.
+    this._folded = new WeakMap();
     this._preview = null;
     this._previewSeq = 0;
     const now = new Date();
@@ -1251,6 +1346,9 @@ class LightPlannerPanel extends HTMLElement {
     if (this._ed) {
       if (!this._drag) this._renderTimeline();
       this._refreshEditor();
+      // The light card offers sliders for what the row's lights support, which the preview has just told.
+      const row = this._current?.rows.find((r) => r.id === this._selectedRow);
+      if (row && this._selectedBar && this._shownAbilities && JSON.stringify(this._abilities(row)) !== this._shownAbilities) this._renderDetail();
       this._renderManualNow();
     }
   }
@@ -1760,7 +1858,7 @@ class LightPlannerPanel extends HTMLElement {
       knob.setAttribute("aria-valuetext", toClock(minute));
       if (this._preview?.agenda) this._renderAgenda();
     }
-    for (const line of this._ed?.simLines ?? []) line.style.left = percent(this._relative(minute, this._axis ?? 0));
+    this._ed?.simLine.style.setProperty("--at", this._relative(minute, this._axis ?? 0) / DAY);
   }
 
   _knobKey(event) {
@@ -1787,6 +1885,7 @@ class LightPlannerPanel extends HTMLElement {
       }),
       days: h("div", { class: "chips" }),
       lines: h("div", { class: "lines" }),
+      simLine: h("i", { class: "cursor" }),
       hint: h("p", { class: "hint timeline-hint" }, this._t(isTouch() ? "timeline_hint_touch" : "timeline_hint")),
       detail: h("div", { class: "detail outlined" }),
       conditions: h("div", { class: "conditions" }),
@@ -2167,6 +2266,22 @@ class LightPlannerPanel extends HTMLElement {
     this._selectedBar = barId;
     this._renderDetail();
     this._renderTimeline();
+    if (barId) this._revealDetail();
+  }
+
+  // A picked time window's settings come into view, unless they're on screen already. Measured once the
+  // row's target picker above them has drawn, since it moves them down.
+  _revealDetail() {
+    const bar = this._selectedBar;
+    clearTimeout(this._revealTimer);
+    this._revealTimer = setTimeout(() => {
+      const head = this._ed?.detail.querySelector(".detail-head");
+      if (!head || this._selectedBar !== bar) return;
+      const top = head.getBoundingClientRect().top;
+      const below = this._toolbar?.getBoundingClientRect().bottom ?? 0;
+      if (top >= below && top <= innerHeight * 0.6) return;
+      head.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }, 150);
   }
 
   // Timeline
@@ -2178,7 +2293,6 @@ class LightPlannerPanel extends HTMLElement {
     const focused = this.shadowRoot.activeElement?.dataset?.bar;
     this._axis = this._axisHour(flow);
     this._barEls = new Map();
-    ed.simLines = [];
     const at = (minutes) => percent(this._relative(minutes, this._axis));
     const sunsets = ["sunset", "sunrise"].map((kind) => this._sunMinutes(kind));
     // Shades the time between sunset and sunrise, in two pieces when it crosses the edge.
@@ -2218,9 +2332,7 @@ class LightPlannerPanel extends HTMLElement {
       if (excluded) where = [where, this._t("left_out", { count: excluded })].filter(Boolean).join(" · ");
       const rowType = single?.type ?? "several";
       const track = h("div", { class: "grid-track track", onclick: (event) => this._addBar(event, row, track) });
-      const sim = h("i", { class: "cursor" });
-      ed.simLines.push(sim);
-      track.append(...decorations(), sim);
+      track.append(...decorations());
       for (const bar of row.bars) this._buildBar(track, row, bar);
       const selected = this._selectedRow === row.id;
       return h(
@@ -2243,7 +2355,8 @@ class LightPlannerPanel extends HTMLElement {
         track,
       );
     });
-    fill(ed.lines, axis, ...(lines.length ? lines : [h("p", { class: "hint empty-rows" }, this._t("no_rows"))]));
+    fill(ed.lines, axis, ...(lines.length ? lines : [h("p", { class: "hint empty-rows" }, this._t("no_rows"))]), ed.simLine);
+    ed.simLine.hidden = !lines.length;
     // The drag hint only until the first time window exists; after that it lives under help.
     ed.hint.hidden = !flow.rows.length || flow.rows.some((row) => row.bars.length);
     this._placeCursor();
@@ -2443,7 +2556,10 @@ class LightPlannerPanel extends HTMLElement {
     this._selectedBar = drag.bar.id;
     this._renderDetail();
     if (drag.moved) this._changed();
-    else this._renderTimeline();
+    else {
+      this._renderTimeline();
+      this._revealDetail();
+    }
   }
 
   _barKey(event, row, bar) {
@@ -2515,7 +2631,7 @@ class LightPlannerPanel extends HTMLElement {
         }),
       ),
       this._barForm(bar, scene),
-      scene ? null : h("div", {}, h("span", { class: "label" }, this._t("look")), this._lookEditor(bar)),
+      scene ? null : h("div", {}, h("span", { class: "label" }, this._t("look")), this._lookEditor(row, bar)),
     );
   }
 
@@ -2611,7 +2727,335 @@ class LightPlannerPanel extends HTMLElement {
     });
   }
 
-  _lookEditor(bar) {
+  // Like a scene holds a light: on with a brightness, a color temperature or a color, or off. Set on Home Assistant's
+  // tile card for a pretend light, or the window does nothing to the lights.
+  _lookEditor(row, bar) {
+    if (!customElements.get("hui-tile-card") || !customElements.get("hui-card-feature")) {
+      // Should the tile card load later, the window's editor switches to it.
+      customElements.whenDefined("hui-card-feature").then(() => this._ed && this._renderDetail());
+      this._shownAbilities = null;
+      return this._sliderLookEditor(bar);
+    }
+    return h("div", { class: "look" }, this._tileLook(row, bar));
+  }
+
+  // What the row's lights can do, from their states in Home Assistant: a slider for what at least one of them supports.
+  // Before the row's lights are known, every slider is offered.
+  _abilities(row) {
+    const members = this._preview?.flows?.[this._current?.id]?.rows?.[row.id] ?? [];
+    const modes = new Set(members.flatMap((member) => this._hass.states[member.id]?.attributes?.supported_color_modes ?? []));
+    if (!modes.size) return { brightness: true, temperature: true, color: true };
+    const color = ["hs", "rgb", "rgbw", "rgbww", "xy"].some((mode) => modes.has(mode));
+    const temperature = modes.has("color_temp");
+    return { brightness: color || temperature || modes.has("brightness") || modes.has("white"), temperature, color };
+  }
+
+  // Color as a button showing it, which opens Home Assistant's color wheel: hue around, saturation inward;
+  // lightness is the brightness slider. The wheel sets the color the way a light's dialog does.
+  _colorRow(look, act, row) {
+    const colored = look.mode === "color";
+    const open = this._wheelOpen && customElements.get("ha-hs-color-picker");
+    const [text] = colored ? lookColors(look).slice(1) : [];
+    const hex = (rgb) => `#${rgb.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
+    const native = h("input", {
+      type: "color",
+      hidden: true,
+      value: hex(look.rgb),
+      onchange: (event) => act("light", "turn_on", { rgb_color: event.target.value.match(/\w\w/g).map((pair) => parseInt(pair, 16)) }),
+    });
+    const button = h(
+      "button",
+      {
+        type: "button",
+        class: `color-button${colored ? " set" : ""}`,
+        style: colored ? `background:rgb(${look.rgb.join(",")});color:${text}` : "",
+        "aria-expanded": String(Boolean(open)),
+        onclick: () => {
+          // Should the wheel not load, the browser's own color picker stands in.
+          if (this._wheelLoaded === false) return native.click();
+          this._wheelOpen = !open;
+          this._loadColorWheel().then(() => this._renderDetail());
+        },
+      },
+      icon("mdi:palette-outline"),
+      h("span", {}, colored ? capitalize(this._t(hueName(look.rgb))) : this._t("color")),
+      icon(open ? "mdi:chevron-up" : "mdi:chevron-down"),
+    );
+    // Beside the button, not in it: its click mustn't reach the button.
+    const control = h("div", { style: "display:contents" }, button, native);
+    if (!open) {
+      // Loaded ahead, so the wheel opens at once.
+      this._loadColorWheel();
+      return [row(control)];
+    }
+    const wheel = document.createElement("ha-hs-color-picker");
+    if (colored) wheel.value = this._hs(look.rgb).map((value, index) => (index ? value / 100 : value));
+    wheel.setAttribute("aria-label", this._t("color"));
+    wheel.addEventListener("value-changed", (event) => {
+      event.stopPropagation();
+      const hs = event.detail.value;
+      if (hs) act("light", "turn_on", { hs_color: [hs[0], hs[1] * 100] });
+    });
+    wheel.addEventListener("cursor-moved", (event) => event.stopPropagation());
+    return [row(control), h("div", { class: "tile-wheel" }, wheel)];
+  }
+
+  // The wheel comes with the content of Home Assistant's dialog for lights. Showing that content once,
+  // out of sight, for a light that doesn't exist, loads it.
+  _loadColorWheel() {
+    if (customElements.get("ha-hs-color-picker")) return Promise.resolve(true);
+    this._wheelLoad ??= (async () => {
+      if (!customElements.get("more-info-content")) return (this._wheelLoaded = false);
+      const content = document.createElement("more-info-content");
+      const holder = h("div", { hidden: true, "aria-hidden": "true" }, content);
+      this.shadowRoot.append(holder);
+      content.hass = this._hass;
+      content.stateObj = {
+        entity_id: "light.light_planner_preview",
+        state: "off",
+        attributes: { supported_color_modes: ["hs"], friendly_name: "" },
+        context: { id: "", parent_id: null, user_id: null },
+        last_changed: "",
+        last_updated: "",
+      };
+      const timeout = new Promise((resolve) => setTimeout(() => resolve(false), 10000));
+      const loaded = await Promise.race([customElements.whenDefined("ha-hs-color-picker").then(() => true), timeout]);
+      holder.remove();
+      this._wheelLoaded = loaded;
+      return loaded;
+    })();
+    return this._wheelLoad;
+  }
+
+  _remember(bar) {
+    const { mode, brightness } = bar.look;
+    const before = this._lastLit.get(bar) ?? {};
+    this._lastLit.set(bar, {
+      mode: LIT.includes(mode) ? mode : before.mode,
+      brightness: brightness ?? before.brightness,
+    });
+  }
+
+  // The tile card and its features read the light from Home Assistant's "states" context and act through its
+  // "hassApi" context. Both are answered here for a light that doesn't exist: what they'd do to it changes the window.
+  _tileLook(row, bar) {
+    const look = bar.look;
+    const nothing = look.mode === "unchanged";
+    // Folded, the card still holds the light as it was set, so it folds away and back in with it.
+    const shown = () => (nothing ? { ...look, mode: this._lastLit.get(bar)?.mode ?? "white" } : look);
+    const entityId = "light.light_planner_preview";
+    const states = () => ({ ...this._hass.states, [entityId]: this._lookState(entityId, row, shown(), nothing) });
+    const abilities = this._abilities(row);
+    this._shownAbilities = JSON.stringify(abilities);
+    const choice = { off: "off", unchanged: "nothing" }[look.mode] ?? "on";
+    // On, off or nothing, as Home Assistant's control buttons beside the light's name.
+    const choose = (value) => {
+      if (value === choice) return;
+      this._remember(bar);
+      look.mode = { off: "off", nothing: "unchanged" }[value] ?? this._lastLit.get(bar)?.mode ?? "white";
+      this._renderDetail();
+      this._changed();
+    };
+    const actions = h(
+      "ha-control-button-group",
+      { class: "tile-actions" },
+      [
+        ["on", "look_on", "mdi:lightbulb-on-outline"],
+        ["off", "off", "mdi:lightbulb-off-outline"],
+        ["nothing", "look_nothing", "mdi:debug-step-over"],
+      ].map(([value, label, iconName]) => {
+        const button = h("ha-control-button", { class: value === choice ? "active" : "", title: this._t(label), onclick: () => choose(value) }, icon(iconName));
+        button.label = this._t(label);
+        button.setAttribute("aria-pressed", String(value === choice));
+        return button;
+      }),
+    );
+    // Home Assistant's sliders keep a value they once had, so a light that changes kind gets fresh controls.
+    const kind = () => `${look.mode} ${look.brightness === null}`;
+    const shownKind = kind();
+    const changed = () => {
+      if (kind() === shownKind) refresh();
+      else this._renderDetail();
+      this._changed();
+    };
+    // light.turn_on, turn_off and toggle, as the card sends them.
+    const act = async (domain, service, data = {}) => {
+      if (domain !== "light" && domain !== "homeassistant") return {};
+      const lit = look.mode !== "off";
+      if (service === "turn_off" || (service === "toggle" && lit)) {
+        this._remember(bar);
+        look.mode = "off";
+      } else if (service === "turn_on" || service === "toggle") {
+        if (!lit) look.mode = this._lastLit.get(bar)?.mode ?? "white";
+        if (data.brightness_pct != null) look.brightness = clamp(Math.round(data.brightness_pct), 1, 100);
+        if (data.brightness != null) look.brightness = clamp(Math.round((data.brightness / 255) * 100), 1, 100);
+        if (data.color_temp_kelvin != null) Object.assign(look, { mode: "white", kelvin: snap50(data.color_temp_kelvin) });
+        if (data.hs_color) Object.assign(look, { mode: "color", rgb: hsToRgb(data.hs_color[0], data.hs_color[1] / 100) });
+        if (data.rgb_color) Object.assign(look, { mode: "color", rgb: data.rgb_color.map((channel) => clamp(Math.round(channel), 0, 255)) });
+      }
+      changed();
+      return {};
+    };
+    const hassApi = {
+      callService: act,
+      callWS: (message) => this._hass.callWS(message),
+      sendWS: (message) => this._hass.sendWS?.(message),
+      callApi: (...args) => this._hass.callApi(...args),
+      callApiRaw: (...args) => this._hass.callApiRaw?.(...args),
+      fetchWithAuth: (...args) => this._hass.fetchWithAuth?.(...args),
+    };
+    const hass = () => ({ ...this._hass, states: states(), callService: act });
+
+    const card = document.createElement("hui-tile-card");
+    card.setConfig({
+      type: "tile",
+      entity: entityId,
+      name: this._rowName(row),
+      vertical: false,
+      // Doing nothing has no state of its own to show, so the card says it.
+      ...(nothing ? { state_content: "light_planner" } : {}),
+      tap_action: { action: "none" },
+      icon_tap_action: { action: "toggle" },
+      hold_action: { action: "none" },
+    });
+
+    // Each slider ends in a button that keeps that part of the light as it is; pressed, it's kept.
+    const controlRow = (control, label, kept, toggle) => {
+      const keep = iconButton("mdi:debug-step-over", this._t(label), () => {
+        if (!kept()) this._remember(bar);
+        toggle(kept());
+        changed();
+      });
+      keep.classList.add("keep");
+      keep.setAttribute("aria-pressed", String(kept()));
+      return h("div", { class: "tile-feature" }, control, keep);
+    };
+    const feature = (type, label, kept, toggle) => {
+      const element = document.createElement("hui-card-feature");
+      element.feature = { type };
+      element.context = { entity_id: entityId };
+      return controlRow(element, label, kept, toggle);
+    };
+    const remembered = () => this._lastLit.get(bar) ?? {};
+    const features =
+      shown().mode === "off"
+        ? []
+        : [
+            abilities.brightness &&
+            feature(
+              "light-brightness",
+              "keep_brightness",
+              () => look.brightness === null,
+              (kept) => (look.brightness = kept ? (remembered().brightness ?? 80) : null),
+            ),
+            abilities.temperature &&
+            feature(
+              "light-color-temp",
+              "keep_temperature",
+              () => look.mode === "keep",
+              (kept) => (look.mode = kept ? "white" : "keep"),
+            ),
+            ...(abilities.color
+              ? this._colorRow(look, act, (control) =>
+                  controlRow(
+                    control,
+                    "keep_color",
+                    () => look.mode === "keep",
+                    (kept) => (look.mode = kept ? "color" : "keep"),
+                  ),
+                )
+              : []),
+          ].filter(Boolean);
+    const featureBox = features.length ? h("div", { class: "tile-features" }, features) : null;
+    const fold = h("div", { class: "tile-fold" }, h("div", { inert: nothing }, featureBox));
+    // It folds from how it was last shown, so the change is seen.
+    const wasFolded = this._folded.get(bar) ?? nothing;
+    this._folded.set(bar, nothing);
+    const box = h("div", { class: `tile-look${wasFolded ? " folded" : ""}` }, h("div", { class: "tile-head" }, card, actions), fold);
+    if (wasFolded !== nothing) requestAnimationFrame(() => requestAnimationFrame(() => box.classList.toggle("folded", nothing)));
+
+    const subscribers = new Set();
+    box.addEventListener("context-request", (event) => {
+      const value = { states: states, hassApi: () => hassApi }[event.context]?.();
+      if (value === undefined) return;
+      event.stopPropagation();
+      event.callback(value, () => subscribers.delete(event.callback));
+      if (event.subscribe && event.context === "states") subscribers.add(event.callback);
+    });
+    // Nothing opens a dialog for the pretend light: the card itself is the editor.
+    box.addEventListener("hass-more-info", (event) => event.stopPropagation());
+
+    const refresh = () => {
+      const current = hass();
+      card.hass = current;
+      const color = this._lookColor(shown());
+      featureBox?.style.setProperty("--feature-color", color);
+      // The buttons take the light's color, saturated enough to see, as its tile does.
+      box.style.setProperty("--lp-accent", this._accent(nothing ? { mode: "off" } : look));
+      for (const element of box.querySelectorAll("hui-card-feature")) {
+        element.hass = current;
+        element.color = color;
+      }
+      for (const subscriber of subscribers) subscriber(current.states);
+    };
+    refresh();
+    return box;
+  }
+
+  _accent(look) {
+    if (look.mode === "white") return sliderColor(temperatureRgb(look.kelvin));
+    if (look.mode === "color") return sliderColor(look.rgb);
+    // Off and doing nothing have no color; grey would read as disabled, so the text color stands in.
+    return look.mode === "off" ? "var(--primary-text-color)" : "var(--state-light-active-color, var(--amber-color, #ffc107))";
+  }
+
+  // The color Home Assistant gives a light in this state.
+  _lookColor(look) {
+    if (look.mode === "white") return `rgb(${temperatureRgb(look.kelvin).join(",")})`;
+    if (look.mode === "color") return `rgb(${look.rgb.join(",")})`;
+    return look.mode === "off" ? "var(--state-light-off-color, var(--state-icon-color))" : "var(--state-light-active-color, var(--amber-color, #ffc107))";
+  }
+
+  // The time window's light, as Home Assistant would show a light in that state.
+  _lookState(entityId, row, look, nothing = false) {
+    const [min, max] = [2000, 6500];
+    const { brightness, temperature, color } = this._abilities(row);
+    const modes = [temperature && "color_temp", color && "hs"].filter(Boolean);
+    const attributes = {
+      friendly_name: this._rowName(row),
+      supported_color_modes: modes.length ? modes : [brightness ? "brightness" : "onoff"],
+      light_planner: this._t("look_nothing"),
+      min_color_temp_kelvin: min,
+      max_color_temp_kelvin: max,
+      supported_features: 0,
+    };
+    const on = look.mode !== "off" && !nothing;
+    if (on) {
+      // Lights that only switch show no brightness.
+      attributes.brightness = look.brightness === null || !brightness ? null : Math.round((look.brightness / 100) * 255);
+      if (look.mode === "white") {
+        const kelvin = clamp(look.kelvin, min, max);
+        const rgb = temperatureRgb(kelvin);
+        // No hue: only the slider for what the window sets shows a handle.
+        Object.assign(attributes, { color_mode: "color_temp", color_temp_kelvin: kelvin, rgb_color: rgb, hs_color: null });
+      } else if (look.mode === "color") {
+        Object.assign(attributes, { color_mode: "hs", rgb_color: look.rgb, hs_color: this._hs(look.rgb) });
+      } else {
+        // Keeping the color: on, with no color of its own to show.
+        Object.assign(attributes, { color_mode: "brightness", color_temp_kelvin: null, rgb_color: null, hs_color: null });
+      }
+    }
+    const now = new Date().toISOString();
+    return { entity_id: entityId, state: on ? "on" : "off", attributes, context: { id: "", parent_id: null, user_id: null }, last_changed: now, last_updated: now };
+  }
+
+  _hs(rgb) {
+    const [hue, saturation] = hueOf(rgb);
+    return [Math.round(hue), Math.round(saturation * 100)];
+  }
+
+  // Without the tile card, the window's light is set with Home Assistant's sliders and color wheel instead.
+  _sliderLookEditor(bar) {
     const look = bar.look;
     const modes = segmented(
       LOOK_MODES.map((mode) => ({ value: mode, label: this._t(`look_mode.${mode}`) })),
@@ -2623,42 +3067,157 @@ class LightPlannerPanel extends HTMLElement {
       },
       { label: this._t("look"), className: "modes" },
     );
-    const lit = look.mode !== "off" && look.mode !== "unchanged";
-    return h("div", { class: "look" }, modes, lit && this._lookForm(look));
+    return h("div", { class: "look" }, modes, this._lightCard(look));
   }
 
-  // Color, color temperature and brightness, the way a light action sets them in an automation.
-  _lookForm(look) {
-    const schema = () => [
-      ...(look.mode === "white" ? [{ name: "kelvin", selector: { color_temp: { unit: "kelvin", min: 2000, max: 6500 } } }] : []),
-      ...(look.mode === "color" ? [{ name: "rgb", selector: { color_rgb: {} } }] : []),
-      { name: "set_brightness", selector: { boolean: {} } },
-      ...(look.brightness === null
-        ? []
-        : [{ name: "brightness", selector: { number: { min: 1, max: 100, mode: "slider", unit_of_measurement: "%" } } }]),
-    ];
-    const data = () => ({
-      kelvin: clamp(look.kelvin, 2000, 6500),
-      rgb: look.rgb,
-      set_brightness: look.brightness !== null,
-      brightness: look.brightness ?? 80,
-    });
-    const labels = {
-      kelvin: this._t("temperature"),
-      rgb: this._t("color"),
-      set_brightness: this._t("set_brightness"),
-      brightness: this._t("brightness"),
+  // A pretend light with Home Assistant's own controls, laid out like a light's dialog: dragging them sets
+  // what the time window does. The controls report values and call nothing, so no real light changes.
+  _lightCard(look) {
+    const value = h("div", { class: "lc-value" });
+    const text = h("div", { class: "lc-text" });
+    const foot = h("div", { class: "lc-foot" });
+    const lit = look.mode === "keep" || look.mode === "white" || look.mode === "color";
+    const card = h("div", { class: "light-card" }, h("div", { class: "lc-head" }, value, text));
+    if (look.mode === "unchanged") {
+      fill(value, this._t("look_mode.unchanged"));
+      value.className = "lc-value word";
+      fill(text, this._t("unchanged_hint"));
+      return card;
+    }
+
+    // While a control moves, the head shows where it would land; it settles when the control is let go.
+    const show = (shown = look) => {
+      value.className = "lc-value";
+      if (!lit) fill(value, this._t("off"));
+      else if (shown.brightness === null) fill(value, this._t("brightness_kept"));
+      else fill(value, String(shown.brightness), h("small", {}, "%"));
+      if (!lit || shown.brightness === null) value.className = "lc-value word";
+      const color = { white: `${capitalize(this._t(whiteName(shown.kelvin)))} · ${shown.kelvin} K`, color: capitalize(this._t(hueName(shown.rgb))) };
+      fill(text, lit ? (color[shown.mode] ?? this._t("look_mode.keep")) : this._t("agenda.off"));
+      brightness.style.setProperty("--control-slider-color", this._sliderTint(shown));
+      brightness.style.setProperty("--control-slider-background", this._sliderTint(shown));
     };
-    return this._form(schema(), data(), labels, (value, form) => {
-      const before = data();
-      if (value.kelvin !== before.kelvin) look.kelvin = value.kelvin;
-      if (Array.isArray(value.rgb) && value.rgb.length === 3) look.rgb = value.rgb.map((channel) => clamp(Math.round(channel), 0, 255));
-      look.brightness = value.set_brightness ? (value.brightness ?? 80) : null;
-      if (value.set_brightness !== before.set_brightness) form.schema = schema();
-      form.data = data();
-      this._changed();
+    const settle = () => {
+      show();
+      // Off shows an empty slider, the way Home Assistant shows a light that's off.
+      brightness.value = lit ? (look.brightness ?? undefined) : undefined;
+      brightness.showHandle = lit && look.brightness !== null;
+      fill(
+        foot,
+        !lit
+          ? null
+          : look.brightness === null
+            ? h("p", { class: "hint" }, this._t("brightness_hint"))
+            : haButton(this._t("keep_brightness"), {
+                icon: "mdi:brightness-auto",
+                appearance: "plain",
+                onclick: () => {
+                  look.brightness = null;
+                  settle();
+                  this._changed();
+                },
+              }),
+      );
+    };
+    const brightness = this._slider({
+      class: "lc-brightness",
+      min: 1,
+      max: 100,
+      unit: "%",
+      label: this._t("brightness"),
+      disabled: !lit,
+      onmove: (percent) => show({ ...look, brightness: percent ?? look.brightness }),
+      onchange: (percent) => {
+        look.brightness = Math.round(percent);
+        settle();
+        this._changed();
+      },
     });
+
+    let second = null;
+    if (look.mode === "white") {
+      const [min, max] = [2000, 6500];
+      second = this._slider({
+        class: "lc-temp",
+        min,
+        max,
+        mode: "cursor",
+        inverted: true,
+        step: 50,
+        unit: "K",
+        label: this._t("temperature"),
+        style: `--gradient:${temperatureGradient(min, max)}`,
+        onmove: (kelvin) => show({ ...look, kelvin: Math.round(kelvin ?? look.kelvin) }),
+        onchange: (kelvin) => {
+          look.kelvin = Math.round(kelvin);
+          settle();
+          this._changed();
+        },
+      });
+      second.value = clamp(look.kelvin, min, max);
+      second.showHandle = true;
+    } else if (look.mode === "color") {
+      second = this._colorWheel(look, show, () => {
+        settle();
+        this._changed();
+      });
+    }
+    card.append(h("div", { class: "lc-controls" }, brightness, second), foot);
+    settle();
+    return card;
   }
+
+  _sliderTint(look) {
+    if (look.mode === "white") return sliderColor(temperatureRgb(look.kelvin));
+    if (look.mode === "color") return sliderColor(look.rgb);
+    return look.mode === "keep" ? "var(--state-light-active-color, var(--amber-color, #ffc107))" : "var(--disabled-color)";
+  }
+
+  // Home Assistant's slider, as tall as in a light's dialog. It reports slider-moved while dragged and value-changed when let go.
+  _slider({ onmove, onchange, class: className, style, ...props }) {
+    const slider = h("ha-control-slider", { class: className, style, vertical: true, "touch-action": "none" });
+    Object.assign(slider, { locale: this._hass?.locale, ...props });
+    slider.addEventListener("slider-moved", (event) => {
+      event.stopPropagation();
+      onmove(event.detail.value);
+    });
+    slider.addEventListener("value-changed", (event) => {
+      event.stopPropagation();
+      const { value } = event.detail;
+      if (typeof value === "number" && !isNaN(value)) onchange(value);
+    });
+    return slider;
+  }
+
+  // Home Assistant's color wheel, once its dialog for lights has loaded it; until then the color selector stands in.
+  _colorWheel(look, show, changed) {
+    if (!customElements.get("ha-hs-color-picker")) {
+      return this._form([{ name: "rgb", selector: { color_rgb: {} } }], { rgb: look.rgb }, { rgb: this._t("color") }, (value, form) => {
+        if (!Array.isArray(value.rgb) || value.rgb.length !== 3) return;
+        look.rgb = value.rgb.map((channel) => clamp(Math.round(channel), 0, 255));
+        form.data = { rgb: look.rgb };
+        changed();
+      });
+    }
+    const wheel = document.createElement("ha-hs-color-picker");
+    const [hue, saturation] = hueOf(look.rgb);
+    wheel.value = [hue, saturation];
+    wheel.setAttribute("aria-label", this._t("color"));
+    wheel.addEventListener("cursor-moved", (event) => {
+      event.stopPropagation();
+      const hs = event.detail.value;
+      if (hs) show({ ...look, rgb: hsToRgb(hs[0], hs[1]) });
+    });
+    wheel.addEventListener("value-changed", (event) => {
+      event.stopPropagation();
+      const hs = event.detail.value;
+      if (!hs) return;
+      look.rgb = hsToRgb(hs[0], hs[1]);
+      changed();
+    });
+    return wheel;
+  }
+
 }
 
 if (!customElements.get("light-planner-panel")) {
