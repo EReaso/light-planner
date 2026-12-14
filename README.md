@@ -9,6 +9,7 @@
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://www.hacs.xyz/docs/faq/custom_repositories/)
 [![Validate](https://github.com/EReaso/light-planner/actions/workflows/validate.yml/badge.svg)](https://github.com/EReaso/light-planner/actions/workflows/validate.yml)
 [![Tests](https://github.com/EReaso/light-planner/actions/workflows/tests.yml/badge.svg)](https://github.com/EReaso/light-planner/actions/workflows/tests.yml)
+[![Screenshots](https://github.com/EReaso/light-planner/actions/workflows/screenshots.yml/badge.svg)](https://github.com/EReaso/light-planner/actions/workflows/screenshots.yml)
 [![License: MIT](https://img.shields.io/github/license/EReaso/light-planner)](LICENSE)
 
 > [!NOTE]
@@ -102,6 +103,16 @@ uv venv && uv pip install -r requirements_test.txt
 ```
 
 The panel is a plain web component in `custom_components/light_planner/frontend`, without a build step. The logic in `schedule.py` runs without Home Assistant.
+
+The pictures on this page are rendered from that panel:
+
+```bash
+uv pip install -r requirements_screenshots.txt
+.venv/bin/python -m playwright install chromium
+.venv/bin/python script/screenshots.py
+```
+
+That writes `docs/images`. The lights and the flow in those pictures are [script/screenshots.yaml](script/screenshots.yaml). CI runs the same script and uploads the images. Sunset and sunrise follow the day the job runs.
 
 ## License
 
