@@ -68,6 +68,10 @@ const I18N = {
     keep_brightness: "Keep brightness",
     unchanged_hint: "The lights stay as they are",
     light_dialog_failed: "The light's controls didn't load. Reload the page and try again.",
+    "control.toggle": "Toggle",
+    "control.brightness": "Brightness",
+    "control.color": "Color",
+    "control.color_temp": "Color temperature",
     look_nothing: "Do nothing",
     keep_color: "Keep color",
     keep_as_is: "Keep as is",
@@ -262,6 +266,10 @@ const I18N = {
     keep_brightness: "Helligkeit beibehalten",
     unchanged_hint: "Die Lichter bleiben, wie sie sind",
     light_dialog_failed: "Die Lichtsteuerung wurde nicht geladen. Lade die Seite neu und versuche es noch einmal.",
+    "control.toggle": "Umschalten",
+    "control.brightness": "Helligkeit",
+    "control.color": "Farbe",
+    "control.color_temp": "Farbtemperatur",
     look_nothing: "Nichts tun",
     keep_color: "Farbe beibehalten",
     keep_as_is: "Beibehalten",
@@ -836,7 +844,6 @@ class LightPlannerPanel extends HTMLElement {
     this._expanded = new Set();
     // How a time window's light was set before it went off, did nothing or kept a part, so switching back restores it.
     this._lastLit = new WeakMap();
-    // Whether a time window's light card was last shown folded, so folding animates from there.
     this._preview = null;
     this._previewSeq = 0;
     const now = new Date();
@@ -2841,7 +2848,7 @@ class LightPlannerPanel extends HTMLElement {
     const entityId = "light.light_planner_preview";
     // Doing nothing still holds the light as it was set, for when it's undone.
     const stateObj = () => this._lookState(entityId, row, look.mode === "unchanged" ? { ...look, mode: lit.mode } : look);
-    const localize = (key, fallback) => this._hass.localize?.(`ui.dialogs.more_info_control.light.${key}`) || fallback;
+    const localize = (key) => this._hass.localize?.(`ui.dialogs.more_info_control.light.${key}`) || this._t(`control.${key}`);
     const act = async (domain, service, data = {}) => {
       if (domain !== "light" && domain !== "homeassistant") return {};
       const on = look.mode !== "off";
@@ -2894,7 +2901,7 @@ class LightPlannerPanel extends HTMLElement {
       toggles.set(value, button);
       return button;
     };
-    const power = abilities.brightness && h("ha-icon-button", { label: localize("toggle", this._t("off")), onclick: () => act("light", "toggle") }, icon("mdi:power"));
+    const power = abilities.brightness && h("ha-icon-button", { label: localize("toggle"), onclick: () => act("light", "toggle") }, icon("mdi:power"));
     const idle = h(
       "ha-icon-button-toggle",
       {
@@ -2916,9 +2923,9 @@ class LightPlannerPanel extends HTMLElement {
       controls.length > 1 && h("div", { class: "separator" }),
       ...(controls.length > 1
         ? [
-            abilities.brightness && toggle("brightness", this._hass.formatEntityAttributeName?.(stateObj(), "brightness") ?? this._t("keep_brightness"), icon("mdi:brightness-6")),
-            abilities.color && toggle("color", localize("color", this._t("look_mode.color")), h("span", { class: "wheel color" })),
-            abilities.temperature && toggle("color_temp", localize("color_temp", this._t("look_mode.white")), h("span", { class: "wheel color-temp" })),
+            abilities.brightness && toggle("brightness", this._hass.formatEntityAttributeName?.(stateObj(), "brightness") ?? this._t("control.brightness"), icon("mdi:brightness-6")),
+            abilities.color && toggle("color", localize("color"), h("span", { class: "wheel color" })),
+            abilities.temperature && toggle("color_temp", localize("color_temp"), h("span", { class: "wheel color-temp" })),
           ]
         : []),
     );
