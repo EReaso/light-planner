@@ -24,6 +24,8 @@ jobs:
           python-version: "3.14"
           cache: pip
           cache-dependency-path: requirements_screenshots.txt
+      # Home Assistant refuses to start outside a virtual environment or a container.
+      - run: python -m venv "$RUNNER_TEMP/venv" && echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
       - run: pip install -r requirements_screenshots.txt
       - run: python -m playwright install --with-deps chromium
       - run: python script/screenshots.py --output screenshots
