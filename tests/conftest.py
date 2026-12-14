@@ -1,4 +1,4 @@
-"""Makes custom_components discoverable in the HA test core."""
+"""Replaces the sun with fixed times unless a test is marked real_sun."""
 
 from datetime import datetime
 from unittest.mock import patch
@@ -22,11 +22,6 @@ class FakeSun:
 
     def below(self, elevation, day):
         return datetime(day.year, day.month, day.day, *self.below_at, tzinfo=self.tz)
-
-
-@pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(enable_custom_integrations):
-    yield
 
 
 @pytest.fixture(autouse=True)

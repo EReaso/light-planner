@@ -2,7 +2,7 @@
 
 Light Planner is a Home Assistant custom integration in `custom_components/light_planner`. It schedules lights from a sidebar panel. This file is adapted from [Home Assistant Core's `AGENTS.md`](https://github.com/home-assistant/core/blob/dev/AGENTS.md). When the two disagree, follow this file.
 
-The minimum Home Assistant version is 2026.10 (`hacs.json`). Tests and CI use Python 3.14. This is a fork of [rhd944dot1/light-planner](https://github.com/rhd944dot1/light-planner): flows already stored by either one must keep loading.
+Only the latest Home Assistant release is supported, and the tests run on the release `pytest-homeassistant` pins. `hacs.json` still lets 2026.10 install, but older releases may break without notice, as the README says. When `hacs.json` changes, update the README's Requirements section too. Tests and CI use Python 3.14. This is a fork of [rhd944dot1/light-planner](https://github.com/rhd944dot1/light-planner): flows already stored by either one must keep loading.
 
 There is no quality scale, no `strings.json`, no entity platform, and no separate library on PyPI. Do not add `quality_scale.yaml`, a scaffold, or a build step.
 
@@ -82,7 +82,7 @@ CI on Python 3.14 installs `requirements_test.txt` and runs those same pytest an
 - `tests/test_schedule.py` covers windows, ranking, presence, and manual-change rules with no Home Assistant.
 - `tests/test_flow.py` covers `FLOW_SCHEMA`, incomplete flows, and `upgrade_flow`.
 - `tests/test_integration.py` drives the WebSocket API with `hass` and `hass_ws_client`. Sun is `FakeSun` (sunset 17:00, sunrise 07:00, the elevation is reached at 16:00) unless the test is marked `real_sun`.
-- `enable_custom_integrations` is already autouse. Do not add it again.
+- `pytest-homeassistant` enables custom integrations by default. Do not request `enable_custom_integrations`.
 - Match the test file you edit. These tests annotate the return as `-> None` and leave pytest fixtures untyped. Hardcoded entity ids such as `light.a` are fine.
 - Prefer `pytest.mark.parametrize` over a copied test body or a branch inside a test.
 - Patch `HaSun` where it is used, `custom_components.light_planner.engine.HaSun`, as `conftest.py` does.

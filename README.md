@@ -45,7 +45,7 @@ Say your evening lights start at sunset, two more lamps join at 17:30, one goes 
 
 ## Requirements
 
-Home Assistant 2026.10 or newer. Excluding things from a target needs 2026.11, where the picker offers it.
+Only the latest Home Assistant release is supported, and the tests run on it. Releases from 2026.10 on can still install Light Planner, but an update may stop working on an older release without notice. Excluding things from a target needs 2026.11, where the picker offers it.
 
 ## Installation
 
