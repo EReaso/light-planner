@@ -13,19 +13,18 @@ There is no quality scale, no `strings.json`, no entity platform, and no separat
 ## Pull Requests
 
 - This repository has no pull request template. Say what changed, why, and how it was tested.
-- A dependency bump (GitHub Actions or `requirements_test.txt`) contains only the changes that bump requires. Other work goes in its own pull request. Dependabot opens those bumps; leave its description as it is.
+- A dependency bump (GitHub Actions, or a pin in `pyproject.toml` with its `uv.lock`) contains only the changes that bump requires. Other work goes in its own pull request. Dependabot opens those bumps; leave its description as it is.
 - Call out a change to stored flow documents, the storage key, or behavior the README already promises (overlap, arrival, manual changes, restart catch-up).
 - Bump `version` in `manifest.json` only in a release commit, or when the user asks for a release. The panel URL is cached with `?v=` set from that version.
 
 ## Development Commands
 
 ```bash
-uv venv && uv pip install -r requirements_test.txt
-.venv/bin/python -m pytest tests
+uv run pytest tests
 node --check custom_components/light_planner/frontend/light-planner-panel.js
 ```
 
-CI on Python 3.14 installs `requirements_test.txt` and runs those same pytest and `node --check` commands. `.github/workflows/validate.yml` runs hassfest and the HACS action. There is no `script/setup`, pre-commit, or linter. Do not add a formatter, bundler, or npm package unless asked.
+Dependencies are `[dependency-groups]` in `pyproject.toml`: `test`, the default, and `screenshots`. After changing a pin, run `uv lock` and commit `uv.lock`. CI on Python 3.14 runs `uv sync --locked`, then those same pytest and `node --check` commands. The `[project]` table is only there for uv; do not add `dependencies`, a build system, or a real version to it. `.github/workflows/validate.yml` runs hassfest and the HACS action. There is no `script/setup`, pre-commit, or linter. Do not add a formatter, bundler, or npm package unless asked.
 
 `manifest.json` has an empty `requirements` list. Astral and the frontend come with Home Assistant. Do not pin them on the integration.
 
@@ -78,7 +77,7 @@ CI on Python 3.14 installs `requirements_test.txt` and runs those same pytest an
 
 ## Testing
 
-- Run `.venv/bin/python -m pytest tests`.
+- Run `uv run pytest tests`.
 - `tests/test_schedule.py` covers windows, ranking, presence, and manual-change rules with no Home Assistant.
 - `tests/test_flow.py` covers `FLOW_SCHEMA`, incomplete flows, and `upgrade_flow`.
 - `tests/test_integration.py` drives the WebSocket API with `hass` and `hass_ws_client`. Sun is `FakeSun` (sunset 17:00, sunrise 07:00, the elevation is reached at 16:00) unless the test is marked `real_sun`.

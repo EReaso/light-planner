@@ -99,8 +99,7 @@ Home Assistant can't reliably tell a person from an automation or a wall switch,
 ## Development
 
 ```bash
-uv venv && uv pip install -r requirements_test.txt
-.venv/bin/python -m pytest tests
+uv run pytest tests
 ```
 
 The panel is a plain web component in `custom_components/light_planner/frontend`, without a build step. The logic in `schedule.py` runs without Home Assistant.
@@ -108,9 +107,9 @@ The panel is a plain web component in `custom_components/light_planner/frontend`
 The pictures on this page are rendered from that panel:
 
 ```bash
-uv pip install -r requirements_screenshots.txt
-.venv/bin/python -m playwright install chromium
-.venv/bin/python script/screenshots.py
+uv sync --only-group screenshots
+uv run --no-sync playwright install chromium
+uv run --no-sync python script/screenshots.py
 ```
 
 That writes `docs/images`. The lights and the flow in those pictures are [script/screenshots.yaml](script/screenshots.yaml). CI runs the same script and uploads the images. Sunset and sunrise follow the day the job runs.
