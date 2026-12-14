@@ -419,7 +419,8 @@ const LOOK_MODES = ["keep", "white", "color", "off", "unchanged"];
 const START_TYPES = ["time", "sunset", "sunrise", "sun_elevation"];
 const END_TYPES = ["time", "sunset", "sunrise"];
 const CLOCK = { time: { no_second: true } };
-const OFFSET = { number: { min: -720, max: 720, step: SNAP, mode: "box", unit_of_measurement: "min" } };
+// Before or after the sun, as Home Assistant's sun trigger asks it; older versions show a signed duration instead.
+const SUN_OFFSET = { duration: { mode: "offset", allow_negative: true, enable_second: false } };
 
 const ICONS = {
   start: {
@@ -613,6 +614,10 @@ main { max-width: 1040px; margin: 0 auto; padding: 16px 16px 96px; display: flex
 .bar-item .bar-pick { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px; border: 1px solid transparent; border-radius: 8px; text-align: left; }
 .bar-item .bar-pick[aria-pressed=true] { border-color: var(--primary-color); background: color-mix(in srgb, var(--primary-color) 12%, transparent); }
 .bar-item .swatch { width: 12px; height: 12px; border-radius: 50%; flex: none; border: 1px solid var(--divider-color); }
+.triggers { display: flex; flex-direction: column; gap: 12px; }
+.when-card { --expansion-panel-content-padding: 0 16px 16px; --expansion-panel-summary-padding: 0 8px; border-radius: var(--ha-card-border-radius, 12px);
+  background: var(--card-background-color); }
+.when-card ha-icon[slot=leading-icon] { margin-inline-end: 8px; color: var(--secondary-text-color); --mdc-icon-size: 22px; }
 .look { display: flex; flex-direction: column; gap: 16px; }
 .modes { height: 40px; --control-select-padding: 3px; --control-select-border-radius: 12px; }
 .conditions { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
@@ -721,6 +726,22 @@ function toClock(minutes) {
   return `${pad(Math.floor(value / 60))}:${pad(value % 60)}`;
 }
 
+// Minutes, as the duration Home Assistant's selector reads and writes: negative is before.
+function toDuration(minutes) {
+  return { hours: Math.trunc(minutes / 60), minutes: minutes % 60, seconds: 0 };
+}
+
+function fromDuration(value) {
+  if (!value) return 0;
+  if (typeof value === "string") {
+    const sign = value.trim().startsWith("-") ? -1 : 1;
+    const [hours = 0, minutes = 0] = value.replace("-", "").split(":").map(Number);
+    return clamp(sign * (hours * 60 + minutes), -720, 720);
+  }
+  const { days = 0, hours = 0, minutes = 0, seconds = 0 } = value;
+  return clamp(Math.round(days * 1440 + hours * 60 + minutes + seconds / 60), -720, 720);
+}
+
 function toMinutes(text) {
   const [hours, minutes] = text.split(":").map(Number);
   return hours * 60 + minutes;
@@ -804,6 +825,8 @@ class LightPlannerPanel extends HTMLElement {
     this._selectedRow = null;
     this._selectedBar = null;
     this._expanded = new Set();
+    // Which of a time window's trigger cards, start and end, are open.
+    this._openTriggers = new Set();
     this._preview = null;
     this._previewSeq = 0;
     const now = new Date();
@@ -869,8 +892,8 @@ class LightPlannerPanel extends HTMLElement {
     return this._list(sorted.map((d) => this._dayNames[d]));
   }
 
-  _choices(prefix, values) {
-    return { select: { mode: "dropdown", options: values.map((value) => ({ value, label: this._t(`${prefix}.${value}`) })) } };
+  _choices(prefix, values, mode = "dropdown") {
+    return { select: { mode, options: values.map((value) => ({ value, label: this._t(`${prefix}.${value}`) })) } };
   }
 
   _nameOf(type, id) {
@@ -2566,101 +2589,120 @@ class LightPlannerPanel extends HTMLElement {
         h("h3", {}, `${this._t("window")}: ${this._startText(bar.start)} – ${this._endText(bar.end)}`),
         iconButton("mdi:delete-outline", this._t("remove_window"), () => this._removeBar(row, bar)),
       ),
-      this._barForm(bar, scene),
+      this._triggerCards(bar, scene),
       scene ? null : h("div", {}, h("span", { class: "label" }, this._t("look")), this._lookEditor(bar)),
     );
   }
 
-  _barSchema(bar, scene) {
-    const { start, end } = bar;
+  // Start and end, each like a trigger in an automation: a card that folds up to say when, with Home Assistant's
+  // form inside. Folded is how they first show; what's open stays open while the window is edited.
+  _triggerCards(bar, scene) {
     const { mode } = bar.look;
-    const startValue = {
-      time: { name: "start_time", required: true, selector: CLOCK },
-      sun_elevation: {
-        name: "elevation",
-        required: true,
-        selector: { number: { min: -20, max: 80, step: 0.5, mode: "box", unit_of_measurement: "°" } },
+    const atStart = !(scene || mode === "off" || mode === "unchanged");
+    const atEnd = mode !== "unchanged";
+    const startCard = this._triggerCard({
+      key: "start",
+      icon: () => ICONS.start[bar.start.type],
+      summary: () => `${this._t("starts")}: ${this._startText(bar.start)}`,
+      secondary: () => (atStart ? this._t(`at_start.${bar.at_start}`) : ""),
+      schema: () => [
+        { name: "type", required: true, selector: this._choices("start", START_TYPES, "list") },
+        ...{
+          time: [{ name: "time", required: true, selector: CLOCK }],
+          sun_elevation: [
+            { name: "elevation", required: true, selector: { number: { min: -20, max: 80, step: 0.5, mode: "box", unit_of_measurement: "°" } } },
+            { name: "not_before", selector: CLOCK },
+          ],
+        }[bar.start.type] ?? [
+          { name: "offset", selector: SUN_OFFSET },
+          { name: "not_before", selector: CLOCK },
+        ],
+        ...(atStart ? [{ name: "at_start", required: true, selector: this._choices("at_start", ["turn_on", "adjust"], "list") }] : []),
+      ],
+      data: () => ({
+        type: bar.start.type,
+        time: bar.start.time,
+        not_before: bar.start.time,
+        elevation: bar.start.elevation,
+        offset: toDuration(bar.start.offset ?? 0),
+        at_start: bar.at_start,
+      }),
+      labels: {
+        type: this._t("starts"),
+        time: this._t("time"),
+        not_before: this._t("not_before"),
+        elevation: this._t("sun_below"),
+        offset: this._t("offset"),
+        at_start: this._t("at_start"),
       },
-    }[start.type] ?? { name: "start_offset", selector: OFFSET };
-    const actions = [
-      scene || mode === "off" || mode === "unchanged"
-        ? null
-        : { name: "at_start", required: true, selector: this._choices("at_start", ["turn_on", "adjust"]) },
-      mode === "unchanged"
-        ? null
-        : { name: "at_end", required: true, selector: this._choices("at_end", ["turn_off", "restore", "nothing"]) },
-    ].filter(Boolean);
-    const grid = (schema) => ({ type: "grid", name: "", schema });
-    return [
-      grid([
-        { name: "start_type", required: true, selector: this._choices("start", START_TYPES) },
-        startValue,
-        ...(start.type === "time" ? [] : [{ name: "not_before", selector: CLOCK }]),
-      ]),
-      grid([
-        { name: "end_type", required: true, selector: this._choices("end", END_TYPES) },
-        end.type === "time" ? { name: "end_time", required: true, selector: CLOCK } : { name: "end_offset", selector: OFFSET },
-      ]),
-      ...(actions.length ? [grid(actions)] : []),
-    ];
-  }
-
-  _barData({ start, end, at_start, at_end }) {
-    return {
-      start_type: start.type,
-      start_time: start.time,
-      not_before: start.time,
-      elevation: start.elevation,
-      start_offset: start.offset ?? 0,
-      end_type: end.type,
-      end_time: end.time,
-      end_offset: end.offset ?? 0,
-      at_start,
-      at_end,
-    };
-  }
-
-  _barForm(bar, scene) {
-    const labels = {
-      start_type: this._t("starts"),
-      start_time: this._t("time"),
-      not_before: this._t("not_before"),
-      elevation: this._t("sun_below"),
-      start_offset: this._t("offset"),
-      end_type: this._t("ends"),
-      end_time: this._t("time"),
-      end_offset: this._t("offset"),
-      at_start: this._t("at_start"),
-      at_end: this._t("at_end"),
-    };
-    return this._form(this._barSchema(bar, scene), this._barData(bar), labels, (value, form) => {
-      const { start, end } = bar;
-      const [from, to] = this._span(bar);
-      // A new kind of start or end begins where the bar is now.
-      const retype = (anchor, type, at) => {
-        anchor.type = type;
-        anchor.offset = 0;
-        anchor.time = type === "time" ? toClock(at) : null;
-        if (type === "sun_elevation") anchor.elevation ??= 12;
-      };
-      const retyped = value.start_type !== start.type || value.end_type !== end.type;
-      if (value.start_type !== start.type) retype(start, value.start_type, from);
-      else {
-        start.time = clockValue(start.type === "time" ? value.start_time : value.not_before);
-        start.offset = clamp(Math.round(Number(value.start_offset) || 0), -720, 720);
+      apply: (value) => {
+        const { start } = bar;
+        if (value.type !== start.type) return this._retype(bar, start, value.type, this._span(bar)[0]);
+        start.time = clockValue(start.type === "time" ? value.time : value.not_before);
+        start.offset = fromDuration(value.offset);
         if (start.type === "sun_elevation") start.elevation = value.elevation ?? null;
-      }
-      if (value.end_type !== end.type) retype(end, value.end_type, to);
-      else {
-        end.time = clockValue(value.end_time);
-        end.offset = clamp(Math.round(Number(value.end_offset) || 0), -720, 720);
-      }
-      bar.at_start = value.at_start ?? bar.at_start;
-      bar.at_end = value.at_end ?? bar.at_end;
+        bar.at_start = value.at_start ?? bar.at_start;
+        return false;
+      },
+    });
+    const endCard = this._triggerCard({
+      key: "end",
+      icon: () => ICONS.start[bar.end.type],
+      summary: () => `${this._t("ends")}: ${this._endText(bar.end)}`,
+      secondary: () => (atEnd ? this._t(`at_end.${bar.at_end}`) : ""),
+      schema: () => [
+        { name: "type", required: true, selector: this._choices("end", END_TYPES, "list") },
+        bar.end.type === "time" ? { name: "time", required: true, selector: CLOCK } : { name: "offset", selector: SUN_OFFSET },
+        ...(atEnd ? [{ name: "at_end", required: true, selector: this._choices("at_end", ["turn_off", "restore", "nothing"], "list") }] : []),
+      ],
+      data: () => ({ type: bar.end.type, time: bar.end.time, offset: toDuration(bar.end.offset ?? 0), at_end: bar.at_end }),
+      labels: { type: this._t("ends"), time: this._t("time"), offset: this._t("offset"), at_end: this._t("at_end") },
+      apply: (value) => {
+        const { end } = bar;
+        if (value.type !== end.type) return this._retype(bar, end, value.type, this._span(bar)[1]);
+        end.time = clockValue(value.time);
+        end.offset = fromDuration(value.offset);
+        bar.at_end = value.at_end ?? bar.at_end;
+        return false;
+      },
+    });
+    return h("div", { class: "triggers" }, startCard, endCard);
+  }
+
+  // A new kind of start or end begins where the window is now. Its fields change, so the card is built anew.
+  _retype(bar, anchor, type, at) {
+    anchor.type = type;
+    anchor.offset = 0;
+    anchor.time = type === "time" ? toClock(at) : null;
+    if (type === "sun_elevation") anchor.elevation ??= 12;
+    return true;
+  }
+
+  _triggerCard({ key, icon: iconOf, summary, secondary, schema, data, labels, apply }) {
+    const leading = h("ha-icon", { slot: "leading-icon", icon: iconOf() });
+    const card = h("ha-expansion-panel", { class: "when-card", outlined: true, leftChevron: true, expanded: this._openTriggers.has(key) }, leading);
+    const describe = () => {
+      card.header = summary();
+      card.secondary = secondary();
+      leading.icon = iconOf();
+    };
+    describe();
+    card.addEventListener("expanded-changed", (event) => {
+      if (event.target !== card) return;
+      if (event.detail.expanded) this._openTriggers.add(key);
+      else this._openTriggers.delete(key);
+    });
+    const form = this._form(schema(), data(), labels, (value) => {
+      const retyped = apply(value);
       if (retyped) this._renderDetail();
-      else form.data = this._barData(bar);
+      else {
+        form.data = data();
+        describe();
+      }
       this._changed();
     });
+    card.append(form);
+    return card;
   }
 
   _lookEditor(bar) {
