@@ -2,6 +2,12 @@
 # pytest-homeassistant-custom-component==0.13.375. Screenshots use that
 # release so the picture matches the version the tests run.
 homeassistant==2026.10.4
+# The frontend component refuses to start without this package, and Home
+# Assistant then enters recovery mode. Recovery mode never exposes the
+# template lights, so the screenshot job waits until it times out.
+# 20260930.5 is the frontend the 2026.10.4 component manifest requires,
+# and the same pin as requirements_test.txt.
+home-assistant-frontend==20260930.5
 playwright==1.66.0
 pillow==12.3.0
 
