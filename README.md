@@ -10,6 +10,7 @@
 [![GitHub release](https://img.shields.io/github/v/release/rhd944dot1/light-planner)](https://github.com/rhd944dot1/light-planner/releases)
 [![Validate](https://github.com/rhd944dot1/light-planner/actions/workflows/validate.yml/badge.svg)](https://github.com/rhd944dot1/light-planner/actions/workflows/validate.yml)
 [![Tests](https://github.com/rhd944dot1/light-planner/actions/workflows/tests.yml/badge.svg)](https://github.com/rhd944dot1/light-planner/actions/workflows/tests.yml)
+[![Screenshots](https://github.com/rhd944dot1/light-planner/actions/workflows/screenshots.yml/badge.svg)](https://github.com/rhd944dot1/light-planner/actions/workflows/screenshots.yml)
 [![License: MIT](https://img.shields.io/github/license/rhd944dot1/light-planner)](LICENSE)
 
 Schedule your Home Assistant lights on a visual timeline in the sidebar, without writing automations.
@@ -97,6 +98,16 @@ uv venv && uv pip install -r requirements_test.txt
 ```
 
 The panel is a plain web component in `custom_components/light_planner/frontend`, without a build step. The logic in `schedule.py` runs without Home Assistant.
+
+The pictures on this page are rendered from that panel:
+
+```bash
+uv pip install -r requirements_screenshots.txt
+.venv/bin/python -m playwright install chromium
+.venv/bin/python script/screenshots.py
+```
+
+That writes `docs/images`. The lights and the flow in those pictures are [script/screenshots.yaml](script/screenshots.yaml). CI runs the same script and uploads the images. Sunset and sunrise follow the day the job runs.
 
 ## License
 
